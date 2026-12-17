@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-// Opt-in only. Member 3 supplies a private local harness after deployment approval.
+// Opt-in only. The operator supplies a private local harness after deployment approval.
 // seed() creates an isolated received lot and two approved requests and returns
 // two authenticated admin clients plus a strongly consistent snapshot reader.
 test(

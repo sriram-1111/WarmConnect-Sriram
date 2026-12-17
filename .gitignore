@@ -13,3 +13,4 @@ credentials*
 *token.json
 samconfig.toml
 .DS_Store
+infrastructure/scripts/target/

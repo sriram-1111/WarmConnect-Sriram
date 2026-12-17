@@ -1,4 +1,4 @@
-name: Foundation
+name: WarmConnect
 on: [push, pull_request]
 permissions:
   contents: read
@@ -6,8 +6,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -19,7 +19,20 @@ jobs:
       - run: npm run lint --prefix frontend
       - run: npm test --prefix frontend
       - run: npm run lint --prefix backend
-      - run: npm test --prefix backend
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: infrastructure/scripts/dynamo-pom.xml
+      - run: |
+          bash infrastructure/scripts/start-local-db.sh > /tmp/db.log 2>&1 &
+          for i in {1..120}; do
+            if curl -s -o /dev/null http://localhost:8027; then break; fi
+            sleep 1
+          done
+          curl -s -o /dev/null http://localhost:8027 || { tail -50 /tmp/db.log; exit 1; }
+          DYNAMO_LOCAL=1 npm test --prefix backend
       - run: VITE_API_MODE=mock npm run build --prefix frontend
       - run: |
           if grep -rF 'Mira Demo' frontend/dist; then exit 1; fi

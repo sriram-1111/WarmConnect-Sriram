@@ -70,7 +70,15 @@ Resources:
     UpdateReplacePolicy: Retain
   Pool:
     Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+        - Name: verified_email
+          Priority: 1
+      UsernameConfiguration:
+        CaseSensitive: false
       UsernameAttributes:
       - email
       AutoVerifiedAttributes:
@@ -88,6 +96,12 @@ Resources:
       UserPoolId:
         Ref: Pool
       GenerateSecret: false
+      EnableTokenRevocation: true
+      RefreshTokenValidity: 1
+      AccessTokenValidity: 60
+      TokenValidityUnits:
+        AccessToken: minutes
+        RefreshToken: days
       AllowedOAuthFlowsUserPoolClient: true
       AllowedOAuthFlows:
       - code
@@ -99,10 +113,10 @@ Resources:
       - COGNITO
       CallbackURLs:
       - Fn::Sub: ${HostedOrigin}/login
-      - http://localhost:5173/login
+      - http://localhost:5178/login
       LogoutURLs:
       - Fn::Sub: ${HostedOrigin}/
-      - http://localhost:5173/
+      - http://localhost:5178/
       PreventUserExistenceErrors: ENABLED
   Api:
     Type: AWS::Serverless::HttpApi
@@ -110,7 +124,7 @@ Resources:
       StageName: $default
       CorsConfiguration:
         AllowOrigins:
-        - http://localhost:5173
+        - http://localhost:5178
         - Ref: HostedOrigin
         AllowMethods:
         - GET
@@ -138,7 +152,7 @@ Resources:
       CodeUri: ../backend/
       Runtime: nodejs24.x
       Handler: src/handler.handler
-      Timeout: 10
+      Timeout: 25
       MemorySize: 256
       LoggingConfig:
         LogFormat: JSON
