@@ -8,6 +8,6 @@ about: Track a WarmConnect Feature
 
 ## Expected outcome and acceptance check
 
-## Owner and dependencies
+## Dependencies
 
 Use synthetic data only.

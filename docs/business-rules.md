@@ -6,4 +6,4 @@ For allocation use the client-generated UUID as allocationId, stable across retr
 
 Assign only an active VOLUNTEER to an ALLOCATED record with a conditional put keyed by allocationId. Volunteer updates require stored volunteerId and expected prior state. Confirmation transaction checks matching allocation and assignment IDs, requestId and quantity. Atomically change AWAITING_CONFIRMATION → DELIVERED with method, admin and time, change ALLOCATED → DELIVERED with timestamp and increment request deliveredQuantity under version condition. Never exceed reserved quantity. On conflict return 409 without writing. Only this transaction may complete a request. History is derived, never separately inserted in DynamoDB.
 
-The foundation contains pure helpers, simulation tests and stubs. Member 2 implements these transactions and Member 3 verifies them against AWS.
+The Lambda executes these conditions using AWS SDK v3 TransactWriteCommand with conditional Put operations. Equality to previously validated balances binds each computed update to its snapshot. Local transaction tests use DynamoDB Local.

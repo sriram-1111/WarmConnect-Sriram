@@ -1,3 +1,4 @@
+import fields from '../src/routes/fields.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,6 +23,12 @@ test('OpenAPI, examples, handlers, mock lists and SAM configuration agree', asyn
         roles = op['x-roles'];
       const code = Number(Object.keys(op.responses)[0]);
       const list = op.parameters.some((p) => p.in === 'query');
+      const data =
+        op.responses[code].content['application/json'].schema.properties.data;
+      assert.deepEqual(
+        fields[name],
+        Object.keys((list ? data.properties.items.items : data).properties),
+      );
       const input = op.requestBody?.content['application/json'];
       expected.push({
         path,

@@ -1,3 +1,4 @@
+import { project } from './routes/projection.js';
 import routes from './routes/routes.json' with { type: 'json' };
 import { actions } from './routes/index.js';
 import { profile } from './database/index.js';
@@ -25,7 +26,7 @@ export const createHandler =
         return response(200, { data: { status: 'ok' } });
       const actor = await authorize(event, route, load);
       const data = await actions[route.name]({ ...input, actor });
-      return response(route.code, { data });
+      return response(route.code, { data: project(route, data) });
     } catch (e) {
       if (
         e.status &&
