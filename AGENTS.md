@@ -1,0 +1,7 @@
+# WarmConnect team agreement
+
+Read README, docs/project-scope.md, architecture.md, team-responsibilities.md and collaboration.md in docs before edits. Read docs/openapi.yaml, api-contract.md, database-schema.md, authentication.md, state-transitions.md and business-rules.md for the affected flows. Identify the assigned member and feature branch with git status -sb. Read that member's prompt and inspect affected files and tests first. Preserve existing changes and working behavior.
+
+Stay within the member's directories and three-day scope. Coordinate with owners before editing shared components, interfaces, fixtures, infrastructure or contracts. Agree changes together and update OpenAPI, examples, adapters and tests in the same PR. No independent redesigns, new technologies or unrelated cleanup. Use modular JavaScript, existing tools and conventions. Never bypass auth, enable production mocks, log private data or commit secrets or real beneficiary information. Get explicit owner authorization before AWS deployments or paid resources.
+
+Run relevant lint, tests and build after each significant change per docs/development-setup.md. Report changed paths, exact checks and results, limitations and remaining work. Distinguish local simulations from verified cloud behavior. Use small focused commits, reviewed PRs and integration checks after merge. Never force push, discard others' work or push directly to main.

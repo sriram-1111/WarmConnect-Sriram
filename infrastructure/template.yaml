@@ -1,0 +1,221 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  HostedOrigin:
+    Type: String
+    AllowedPattern: https://[a-zA-Z0-9.-]+
+  DomainPrefix:
+    Type: String
+    AllowedPattern: '[a-z0-9-]+'
+Resources:
+  Profiles:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      KeySchema:
+      - AttributeName: userId
+        KeyType: HASH
+      AttributeDefinitions:
+      - AttributeName: userId
+        AttributeType: S
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+  Donations:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      KeySchema:
+      - AttributeName: donationId
+        KeyType: HASH
+      AttributeDefinitions:
+      - AttributeName: donationId
+        AttributeType: S
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+  Requests:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      KeySchema:
+      - AttributeName: requestId
+        KeyType: HASH
+      AttributeDefinitions:
+      - AttributeName: requestId
+        AttributeType: S
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+  Allocations:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      KeySchema:
+      - AttributeName: allocationId
+        KeyType: HASH
+      AttributeDefinitions:
+      - AttributeName: allocationId
+        AttributeType: S
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+  Assignments:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      KeySchema:
+      - AttributeName: allocationId
+        KeyType: HASH
+      AttributeDefinitions:
+      - AttributeName: allocationId
+        AttributeType: S
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+  Pool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UsernameAttributes:
+      - email
+      AutoVerifiedAttributes:
+      - email
+  LoginDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId:
+        Ref: Pool
+      Domain:
+        Ref: DomainPrefix
+  Client:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId:
+        Ref: Pool
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows:
+      - code
+      AllowedOAuthScopes:
+      - openid
+      - email
+      - profile
+      SupportedIdentityProviders:
+      - COGNITO
+      CallbackURLs:
+      - Fn::Sub: ${HostedOrigin}/login
+      - http://localhost:5173/login
+      LogoutURLs:
+      - Fn::Sub: ${HostedOrigin}/
+      - http://localhost:5173/
+      PreventUserExistenceErrors: ENABLED
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      CorsConfiguration:
+        AllowOrigins:
+        - http://localhost:5173
+        - Ref: HostedOrigin
+        AllowMethods:
+        - GET
+        - POST
+        - PATCH
+        - OPTIONS
+        AllowHeaders:
+        - Authorization
+        - Content-Type
+      Auth:
+        DefaultAuthorizer: Cognito
+        Authorizers:
+          Cognito:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer:
+                Fn::GetAtt:
+                - Pool
+                - ProviderURL
+              audience:
+              - Ref: Client
+  Service:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Runtime: nodejs24.x
+      Handler: src/handler.handler
+      Timeout: 10
+      MemorySize: 256
+      LoggingConfig:
+        LogFormat: JSON
+        LogGroup:
+          Ref: Logs
+      Environment:
+        Variables:
+          PROFILES_TABLE:
+            Ref: Profiles
+          DONATIONS_TABLE:
+            Ref: Donations
+          REQUESTS_TABLE:
+            Ref: Requests
+          ALLOCATIONS_TABLE:
+            Ref: Allocations
+          ASSIGNMENTS_TABLE:
+            Ref: Assignments
+      Policies:
+      - Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Action:
+          - dynamodb:GetItem
+          - dynamodb:PutItem
+          - dynamodb:UpdateItem
+          - dynamodb:Scan
+          - dynamodb:ConditionCheckItem
+          Resource:
+          - Fn::GetAtt:
+            - Profiles
+            - Arn
+          - Fn::GetAtt:
+            - Donations
+            - Arn
+          - Fn::GetAtt:
+            - Requests
+            - Arn
+          - Fn::GetAtt:
+            - Allocations
+            - Arn
+          - Fn::GetAtt:
+            - Assignments
+            - Arn
+      Events:
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId:
+              Ref: Api
+            Method: GET
+            Path: /health
+            Auth:
+              Authorizer: NONE
+        Protected:
+          Type: HttpApi
+          Properties:
+            ApiId:
+              Ref: Api
+            Method: ANY
+            Path: /{proxy+}
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+Outputs:
+  ApiBaseUrl:
+    Value:
+      Fn::Sub: https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}
+  UserPoolId:
+    Value:
+      Ref: Pool
+  ClientId:
+    Value:
+      Ref: Client
+  CognitoDomain:
+    Value:
+      Fn::Sub: https://${LoginDomain}.auth.${AWS::Region}.amazoncognito.com
+  RedirectUrl:
+    Value:
+      Fn::Sub: ${HostedOrigin}/login

@@ -1,0 +1,35 @@
+{
+  "name": "warmconnect-frontend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "format": "prettier --write src",
+    "test": "node --test",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4"
+  },
+  "version": "0.1.0"
+}

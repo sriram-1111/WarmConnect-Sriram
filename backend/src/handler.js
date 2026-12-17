@@ -1,0 +1,44 @@
+import routes from './routes/routes.json' with { type: 'json' };
+import { actions } from './routes/index.js';
+import { profile } from './database/index.js';
+import { authorize } from './middleware/auth.js';
+import { parse } from './validation/index.js';
+import { response, fail } from './utils/http.js';
+export const createHandler =
+  (load = profile) =>
+  async (event) => {
+    try {
+      const method = event.requestContext?.http?.method;
+      const path = event.rawPath;
+      const route = routes.find(
+        (r) =>
+          method === r.method &&
+          new RegExp('^' + r.path.replace('{id}', '([^/]+)') + '$').test(path),
+      );
+      if (!route) fail(404, 'Unknown route');
+      const input = parse(
+        event,
+        route,
+        route.path.includes('{id}') ? path.split('/')[2] : undefined,
+      );
+      if (route.name === 'health')
+        return response(200, { data: { status: 'ok' } });
+      const actor = await authorize(event, route, load);
+      const data = await actions[route.name]({ ...input, actor });
+      return response(route.code, { data });
+    } catch (e) {
+      if (
+        e.status &&
+        e.code &&
+        e instanceof Error &&
+        [400, 401, 403, 404, 409, 501].includes(e.status)
+      )
+        return response(e.status, {
+          error: { code: e.code, message: e.message },
+        });
+      return response(500, {
+        error: { code: 'INTERNAL', message: 'Unexpected server error' },
+      });
+    }
+  };
+export const handler = createHandler();

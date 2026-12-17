@@ -1,0 +1,25 @@
+name: Foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - run: npm ci --prefix backend
+      - run: npm run lint --prefix frontend
+      - run: npm test --prefix frontend
+      - run: npm run lint --prefix backend
+      - run: npm test --prefix backend
+      - run: VITE_API_MODE=mock npm run build --prefix frontend
+      - run: |
+          if grep -rF 'Mira Demo' frontend/dist; then exit 1; fi

@@ -1,0 +1,5 @@
+# Identity boundary
+
+Member 1 implements Cognito hosted sign-in via authorization code with PKCE S256, state and nonce. Verify callback state, exchange using verifier, keep access tokens in memory, expire sessions and clear on logout. Public client has no secret. API Gateway checks issuer, client and expiry. Lambda requires token_use access and sub from Gateway JWT claims. Restrict invocation to Gateway and trusted IAM identities. Ignore role claims and never accept caller-selected ownership.
+
+Read Profiles consistently by sub on every protected call. Require ACTIVE and route role, then compare owner or assignee on individual operations and restrict lists server-side. Missing profile on /me returns 404. POST /me/onboard requires verified identity, conditional creation once and DONOR or RECIPIENT only. Privileged roles are assigned manually by an authorized operator after verification. DISABLED denies access. Navigation guards only affect the shell. Local role selection uses synthetic data and is removed in production. Cognito login and onboarding writes remain pending.

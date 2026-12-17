@@ -1,0 +1,1634 @@
+openapi: 3.0.3
+info:
+  title: WarmConnect
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      operationId: health
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Health'
+              example:
+                data:
+                  status: ok
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: health
+      security: []
+      x-roles: []
+  /me:
+    get:
+      operationId: me
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Profile'
+              example:
+                data: &id001
+                  userId: 00000000-0000-4000-8000-000000000001
+                  name: Mira Demo
+                  role: DONOR
+                  accountStatus: ACTIVE
+                  createdAt: '2026-01-12T08:30:00Z'
+                  updatedAt: '2026-01-12T08:30:00Z'
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: Own active profile.
+      security:
+      - accessToken: []
+      x-roles:
+      - DONOR
+      - RECIPIENT
+      - VOLUNTEER
+      - NGO_ADMIN
+  /me/onboard:
+    post:
+      operationId: onboard
+      parameters: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Profile'
+              example:
+                data: *id001
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: Create once. DONOR or RECIPIENT only.
+      security:
+      - accessToken: []
+      x-roles: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - name
+              - role
+              properties:
+                name: &id002
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                  pattern: \S
+                role:
+                  type: string
+                  enum:
+                  - DONOR
+                  - RECIPIENT
+            example:
+              name: Mira Demo
+              role: DONOR
+  /donations:
+    get:
+      operationId: donations
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Donation'
+                      nextCursor:
+                        type: string
+                        minLength: 1
+              example:
+                data:
+                  items:
+                  - donationId: 00000000-0000-4000-8000-000000000005
+                    donorId: 00000000-0000-4000-8000-000000000001
+                    itemName: Fleece blankets
+                    category: BLANKET
+                    quantity: 15
+                    availableQuantity: 10
+                    condition: GOOD
+                    collectionLocation: North centre
+                    status: PARTIALLY_ALLOCATED
+                    version: 3
+                    createdAt: '2026-01-12T08:30:00Z'
+                    updatedAt: '2026-01-12T08:30:00Z'
+                    receivedBy: 00000000-0000-4000-8000-000000000004
+                    receivedAt: '2026-01-12T08:30:00Z'
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: Donor sees own only. Admin sees all.
+      security:
+      - accessToken: []
+      x-roles:
+      - DONOR
+      - NGO_ADMIN
+    post:
+      operationId: donate
+      parameters: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Donation'
+              example:
+                data:
+                  itemName: Fleece blankets
+                  category: BLANKET
+                  quantity: 15
+                  condition: GOOD
+                  collectionLocation: North centre
+                  donationId: 00000000-0000-4000-8000-000000000005
+                  donorId: 00000000-0000-4000-8000-000000000001
+                  status: SUBMITTED
+                  availableQuantity: 0
+                  version: 1
+                  createdAt: '2026-01-12T08:30:00Z'
+                  updatedAt: '2026-01-12T08:30:00Z'
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: donate
+      security:
+      - accessToken: []
+      x-roles:
+      - DONOR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - itemName
+              - category
+              - quantity
+              - condition
+              - collectionLocation
+              properties:
+                itemName: *id002
+                category: &id003
+                  type: string
+                  enum:
+                  - BLANKET
+                  - JACKET
+                  - SWEATER
+                quantity: &id004
+                  type: integer
+                  minimum: 1
+                  maximum: 1000000
+                condition: &id009
+                  type: string
+                  enum:
+                  - NEW
+                  - GOOD
+                  - FAIR
+                collectionLocation: *id002
+            example:
+              itemName: Fleece blankets
+              category: BLANKET
+              quantity: 15
+              condition: GOOD
+              collectionLocation: North centre
+  /donations/{id}/receive:
+    post:
+      operationId: receive
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema: &id006
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Donation'
+              example:
+                data:
+                  donationId: 00000000-0000-4000-8000-000000000005
+                  donorId: 00000000-0000-4000-8000-000000000001
+                  itemName: Fleece blankets
+                  category: BLANKET
+                  quantity: 15
+                  availableQuantity: 15
+                  condition: GOOD
+                  collectionLocation: North centre
+                  status: AVAILABLE
+                  version: 2
+                  createdAt: '2026-01-12T08:30:00Z'
+                  updatedAt: '2026-01-12T08:30:00Z'
+                  receivedBy: 00000000-0000-4000-8000-000000000004
+                  receivedAt: '2026-01-12T08:30:00Z'
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: receive
+      security:
+      - accessToken: []
+      x-roles:
+      - NGO_ADMIN
+  /requests:
+    get:
+      operationId: requests
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Request'
+                      nextCursor:
+                        type: string
+                        minLength: 1
+              example:
+                data:
+                  items:
+                  - requestId: 00000000-0000-4000-8000-000000000006
+                    recipientId: 00000000-0000-4000-8000-000000000002
+                    submittedBy: 00000000-0000-4000-8000-000000000002
+                    requestType: SELF
+                    category: BLANKET
+                    quantity: 12
+                    remainingQuantity: 7
+                    deliveredQuantity: 5
+                    urgency: HIGH
+                    location: East shelter
+                    status: PARTIALLY_ALLOCATED
+                    version: 4
+                    createdAt: '2026-01-12T08:30:00Z'
+                    updatedAt: '2026-01-12T08:30:00Z'
+                    reviewedBy: 00000000-0000-4000-8000-000000000004
+                    reviewedAt: '2026-01-12T08:30:00Z'
+                  - requestId: 00000000-0000-4000-8000-000000000011
+                    submittedBy: 00000000-0000-4000-8000-000000000003
+                    requestType: VOLUNTEER_ASSISTED
+                    beneficiaryConsent: true
+                    beneficiaryReference: Shelter B-14
+                    category: JACKET
+                    quantity: 2
+                    remainingQuantity: 2
+                    deliveredQuantity: 0
+                    urgency: MEDIUM
+                    location: West shelter
+                    status: PENDING
+                    version: 1
+                    createdAt: '2026-01-12T08:30:00Z'
+                    updatedAt: '2026-01-12T08:30:00Z'
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: Admin sees all. Others only their submissions.
+      security:
+      - accessToken: []
+      x-roles:
+      - RECIPIENT
+      - VOLUNTEER
+      - NGO_ADMIN
+    post:
+      operationId: submitRequest
+      parameters: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Request'
+              example:
+                data:
+                  requestType: SELF
+                  category: BLANKET
+                  quantity: 12
+                  urgency: HIGH
+                  location: East shelter
+                  recipientId: 00000000-0000-4000-8000-000000000002
+                  submittedBy: 00000000-0000-4000-8000-000000000002
+                  requestId: 00000000-0000-4000-8000-000000000006
+                  status: PENDING
+                  version: 1
+                  remainingQuantity: 12
+                  deliveredQuantity: 0
+                  createdAt: '2026-01-12T08:30:00Z'
+                  updatedAt: '2026-01-12T08:30:00Z'
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: Recipient SELF only. Volunteer assisted only with consent true.
+      security:
+      - accessToken: []
+      x-roles:
+      - RECIPIENT
+      - VOLUNTEER
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - type: object
+                additionalProperties: false
+                required:
+                - requestType
+                - category
+                - quantity
+                - urgency
+                - location
+                properties:
+                  requestType:
+                    type: string
+                    enum:
+                    - SELF
+                  category: *id003
+                  quantity: *id004
+                  urgency: &id005
+                    type: string
+                    enum:
+                    - LOW
+                    - MEDIUM
+                    - HIGH
+                  location: *id002
+              - type: object
+                additionalProperties: false
+                required:
+                - requestType
+                - category
+                - quantity
+                - urgency
+                - location
+                - beneficiaryConsent
+                - beneficiaryReference
+                properties:
+                  requestType:
+                    type: string
+                    enum:
+                    - VOLUNTEER_ASSISTED
+                  category: *id003
+                  quantity: *id004
+                  urgency: *id005
+                  location: *id002
+                  beneficiaryConsent: &id010
+                    type: boolean
+                    enum:
+                    - true
+                  beneficiaryReference: *id002
+            example:
+              requestType: SELF
+              category: BLANKET
+              quantity: 12
+              urgency: HIGH
+              location: East shelter
+  /requests/{id}/approve:
+    post:
+      operationId: approve
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema: *id006
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Request'
+              example:
+                data:
+                  requestId: 00000000-0000-4000-8000-000000000006
+                  recipientId: 00000000-0000-4000-8000-000000000002
+                  submittedBy: 00000000-0000-4000-8000-000000000002
+                  requestType: SELF
+                  category: BLANKET
+                  quantity: 12
+                  remainingQuantity: 12
+                  deliveredQuantity: 0
+                  urgency: HIGH
+                  location: East shelter
+                  status: APPROVED
+                  version: 2
+                  createdAt: '2026-01-12T08:30:00Z'
+                  updatedAt: '2026-01-12T08:30:00Z'
+                  reviewedBy: 00000000-0000-4000-8000-000000000004
+                  reviewedAt: '2026-01-12T08:30:00Z'
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: approve
+      security:
+      - accessToken: []
+      x-roles:
+      - NGO_ADMIN
+  /requests/{id}/reject:
+    post:
+      operationId: reject
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema: *id006
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Request'
+              example:
+                data:
+                  requestId: 00000000-0000-4000-8000-000000000006
+                  recipientId: 00000000-0000-4000-8000-000000000002
+                  submittedBy: 00000000-0000-4000-8000-000000000002
+                  requestType: SELF
+                  category: BLANKET
+                  quantity: 12
+                  remainingQuantity: 12
+                  deliveredQuantity: 0
+                  urgency: HIGH
+                  location: East shelter
+                  status: REJECTED
+                  version: 2
+                  createdAt: '2026-01-12T08:30:00Z'
+                  updatedAt: '2026-01-12T08:30:00Z'
+                  reviewedBy: 00000000-0000-4000-8000-000000000004
+                  reviewedAt: '2026-01-12T08:30:00Z'
+                  rejectionReason: Duplicate request
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: reject
+      security:
+      - accessToken: []
+      x-roles:
+      - NGO_ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - rejectionReason
+              properties:
+                rejectionReason: *id002
+            example:
+              rejectionReason: Duplicate request
+  /inventory:
+    get:
+      operationId: inventory
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Stock'
+                      nextCursor:
+                        type: string
+                        minLength: 1
+              example:
+                data:
+                  items:
+                  - donationId: 00000000-0000-4000-8000-000000000005
+                    itemName: Fleece blankets
+                    category: BLANKET
+                    availableQuantity: 10
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: One row per received lot with stock.
+      security:
+      - accessToken: []
+      x-roles:
+      - NGO_ADMIN
+  /allocations:
+    get:
+      operationId: allocations
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Allocation'
+                      nextCursor:
+                        type: string
+                        minLength: 1
+              example:
+                data:
+                  items:
+                  - allocationId: 00000000-0000-4000-8000-000000000007
+                    donationId: 00000000-0000-4000-8000-000000000005
+                    requestId: 00000000-0000-4000-8000-000000000006
+                    quantity: 5
+                    allocatedBy: 00000000-0000-4000-8000-000000000004
+                    status: DELIVERED
+                    allocatedAt: '2026-01-12T08:30:00Z'
+                    deliveredAt: '2026-01-12T08:30:00Z'
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: allocations
+      security:
+      - accessToken: []
+      x-roles:
+      - NGO_ADMIN
+    post:
+      operationId: allocate
+      parameters: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Allocation'
+              example:
+                data:
+                  allocationId: 00000000-0000-4000-8000-000000000007
+                  donationId: 00000000-0000-4000-8000-000000000005
+                  requestId: 00000000-0000-4000-8000-000000000006
+                  quantity: 5
+                  allocatedBy: 00000000-0000-4000-8000-000000000004
+                  allocatedAt: '2026-01-12T08:30:00Z'
+                  status: ALLOCATED
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: Reuse client UUID on retry. Duplicate returns 409.
+      security:
+      - accessToken: []
+      x-roles:
+      - NGO_ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - allocationId
+              - donationId
+              - requestId
+              - quantity
+              properties:
+                allocationId: *id006
+                donationId: *id006
+                requestId: *id006
+                quantity: *id004
+            example:
+              allocationId: 00000000-0000-4000-8000-000000000007
+              donationId: 00000000-0000-4000-8000-000000000005
+              requestId: 00000000-0000-4000-8000-000000000006
+              quantity: 5
+  /volunteers:
+    get:
+      operationId: volunteers
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Volunteer'
+                      nextCursor:
+                        type: string
+                        minLength: 1
+              example:
+                data:
+                  items:
+                  - userId: 00000000-0000-4000-8000-000000000003
+                    name: Anu Demo
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: Active volunteers only.
+      security:
+      - accessToken: []
+      x-roles:
+      - NGO_ADMIN
+  /assignments:
+    get:
+      operationId: assignments
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Assignment'
+                      nextCursor:
+                        type: string
+                        minLength: 1
+              example:
+                data:
+                  items:
+                  - &id007
+                    allocationId: 00000000-0000-4000-8000-000000000007
+                    requestId: 00000000-0000-4000-8000-000000000006
+                    volunteerId: 00000000-0000-4000-8000-000000000003
+                    quantity: 5
+                    status: DELIVERED
+                    assignedBy: 00000000-0000-4000-8000-000000000004
+                    assignedAt: '2026-01-12T08:30:00Z'
+                    acceptedAt: '2026-01-12T08:30:00Z'
+                    updatedAt: '2026-01-12T08:30:00Z'
+                    confirmationMethod: IN_PERSON
+                    confirmedBy: 00000000-0000-4000-8000-000000000004
+                    completedAt: '2026-01-12T08:30:00Z'
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: Volunteer sees own only. Admin sees all.
+      security:
+      - accessToken: []
+      x-roles:
+      - VOLUNTEER
+      - NGO_ADMIN
+    post:
+      operationId: assign
+      parameters: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Assignment'
+              example:
+                data:
+                  allocationId: 00000000-0000-4000-8000-000000000007
+                  requestId: 00000000-0000-4000-8000-000000000006
+                  volunteerId: 00000000-0000-4000-8000-000000000003
+                  quantity: 5
+                  assignedBy: 00000000-0000-4000-8000-000000000004
+                  assignedAt: '2026-01-12T08:30:00Z'
+                  updatedAt: '2026-01-12T08:30:00Z'
+                  status: ASSIGNED
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: assign
+      security:
+      - accessToken: []
+      x-roles:
+      - NGO_ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - allocationId
+              - volunteerId
+              properties:
+                allocationId: *id006
+                volunteerId: *id006
+            example:
+              allocationId: 00000000-0000-4000-8000-000000000007
+              volunteerId: 00000000-0000-4000-8000-000000000003
+  /assignments/{id}/status:
+    patch:
+      operationId: advance
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema: *id006
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Assignment'
+              example:
+                data:
+                  allocationId: 00000000-0000-4000-8000-000000000007
+                  requestId: 00000000-0000-4000-8000-000000000006
+                  volunteerId: 00000000-0000-4000-8000-000000000003
+                  quantity: 5
+                  assignedBy: 00000000-0000-4000-8000-000000000004
+                  assignedAt: '2026-01-12T08:30:00Z'
+                  updatedAt: '2026-01-12T08:30:00Z'
+                  status: ACCEPTED
+                  acceptedAt: '2026-01-12T08:30:00Z'
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: Assigned volunteer only. id is allocationId.
+      security:
+      - accessToken: []
+      x-roles:
+      - VOLUNTEER
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - ACCEPTED
+                  - IN_TRANSIT
+                  - AWAITING_CONFIRMATION
+            example:
+              status: ACCEPTED
+  /assignments/{id}/confirm:
+    post:
+      operationId: confirm
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema: *id006
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Assignment'
+              example:
+                data: *id007
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: id is allocationId. Repeat returns 409.
+      security:
+      - accessToken: []
+      x-roles:
+      - NGO_ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - confirmationMethod
+              properties:
+                confirmationMethod: &id011
+                  type: string
+                  enum:
+                  - IN_PERSON
+                  - PHONE
+            example:
+              confirmationMethod: IN_PERSON
+  /history:
+    get:
+      operationId: history
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/History'
+                      nextCursor:
+                        type: string
+                        minLength: 1
+              example:
+                data:
+                  items:
+                  - allocationId: 00000000-0000-4000-8000-000000000007
+                    requestId: 00000000-0000-4000-8000-000000000006
+                    quantity: 5
+                    completedAt: '2026-01-12T08:30:00Z'
+                    volunteerId: 00000000-0000-4000-8000-000000000003
+                    donationId: 00000000-0000-4000-8000-000000000005
+                    category: BLANKET
+        '400':
+          $ref: '#/components/responses/INVALID_INPUT'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL'
+        '501':
+          $ref: '#/components/responses/NOT_IMPLEMENTED'
+      description: Confirmed deliveries only.
+      security:
+      - accessToken: []
+      x-roles:
+      - NGO_ADMIN
+components:
+  schemas:
+    Profile:
+      type: object
+      additionalProperties: false
+      required:
+      - userId
+      - name
+      - role
+      - accountStatus
+      - createdAt
+      - updatedAt
+      properties:
+        userId: *id006
+        name: *id002
+        role:
+          type: string
+          enum:
+          - DONOR
+          - RECIPIENT
+          - VOLUNTEER
+          - NGO_ADMIN
+        accountStatus:
+          type: string
+          enum:
+          - ACTIVE
+          - DISABLED
+        createdAt: &id008
+          type: string
+          format: date-time
+        updatedAt: *id008
+    Donation:
+      type: object
+      additionalProperties: false
+      required:
+      - donationId
+      - donorId
+      - itemName
+      - category
+      - quantity
+      - availableQuantity
+      - condition
+      - collectionLocation
+      - status
+      - version
+      - createdAt
+      - updatedAt
+      properties:
+        donationId: *id006
+        donorId: *id006
+        itemName: *id002
+        category: *id003
+        quantity: *id004
+        availableQuantity:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+        condition: *id009
+        collectionLocation: *id002
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - AVAILABLE
+          - PARTIALLY_ALLOCATED
+          - FULLY_ALLOCATED
+        version: *id004
+        createdAt: *id008
+        updatedAt: *id008
+        receivedBy: *id006
+        receivedAt: *id008
+    Request:
+      type: object
+      additionalProperties: false
+      required:
+      - requestId
+      - submittedBy
+      - requestType
+      - category
+      - quantity
+      - remainingQuantity
+      - deliveredQuantity
+      - urgency
+      - location
+      - status
+      - version
+      - createdAt
+      - updatedAt
+      properties:
+        requestId: *id006
+        recipientId: *id006
+        submittedBy: *id006
+        requestType:
+          type: string
+          enum:
+          - SELF
+          - VOLUNTEER_ASSISTED
+        beneficiaryReference: *id002
+        beneficiaryConsent: *id010
+        category: *id003
+        quantity: *id004
+        remainingQuantity:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+        deliveredQuantity:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+        urgency: *id005
+        location: *id002
+        status:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - PARTIALLY_ALLOCATED
+          - FULLY_ALLOCATED
+          - COMPLETED
+        version: *id004
+        reviewedBy: *id006
+        reviewedAt: *id008
+        rejectionReason: *id002
+        createdAt: *id008
+        updatedAt: *id008
+    Allocation:
+      type: object
+      additionalProperties: false
+      required:
+      - allocationId
+      - donationId
+      - requestId
+      - quantity
+      - allocatedBy
+      - status
+      - allocatedAt
+      properties:
+        allocationId: *id006
+        donationId: *id006
+        requestId: *id006
+        quantity: *id004
+        allocatedBy: *id006
+        status:
+          type: string
+          enum:
+          - ALLOCATED
+          - DELIVERED
+        allocatedAt: *id008
+        deliveredAt: *id008
+    Assignment:
+      type: object
+      additionalProperties: false
+      required:
+      - allocationId
+      - volunteerId
+      - requestId
+      - quantity
+      - status
+      - assignedBy
+      - assignedAt
+      - updatedAt
+      properties:
+        allocationId: *id006
+        volunteerId: *id006
+        requestId: *id006
+        quantity: *id004
+        status:
+          type: string
+          enum:
+          - ASSIGNED
+          - ACCEPTED
+          - IN_TRANSIT
+          - AWAITING_CONFIRMATION
+          - DELIVERED
+        assignedBy: *id006
+        assignedAt: *id008
+        acceptedAt: *id008
+        updatedAt: *id008
+        confirmationMethod: *id011
+        confirmedBy: *id006
+        completedAt: *id008
+    Stock:
+      type: object
+      additionalProperties: false
+      required:
+      - donationId
+      - itemName
+      - category
+      - availableQuantity
+      properties:
+        donationId: *id006
+        itemName: *id002
+        category: *id003
+        availableQuantity:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+    Volunteer:
+      type: object
+      additionalProperties: false
+      required:
+      - userId
+      - name
+      properties:
+        userId: *id006
+        name: *id002
+    History:
+      type: object
+      additionalProperties: false
+      required:
+      - allocationId
+      - requestId
+      - quantity
+      - completedAt
+      - volunteerId
+      - donationId
+      - category
+      properties:
+        allocationId: *id006
+        requestId: *id006
+        quantity: *id004
+        completedAt: *id008
+        volunteerId: *id006
+        donationId: *id006
+        category: *id003
+    Health:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required:
+          - code
+          - message
+          properties:
+            code: *id002
+            message: *id002
+  responses:
+    INVALID_INPUT:
+      description: INVALID_INPUT
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: INVALID_INPUT
+              message: Invalid input
+    UNAUTHENTICATED:
+      description: UNAUTHENTICATED
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: UNAUTHENTICATED
+              message: Unauthenticated
+    FORBIDDEN:
+      description: FORBIDDEN
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: FORBIDDEN
+              message: Forbidden
+    NOT_FOUND:
+      description: NOT_FOUND
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: NOT_FOUND
+              message: Not found
+    CONFLICT:
+      description: CONFLICT
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: CONFLICT
+              message: Conflict
+    INTERNAL:
+      description: INTERNAL
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: INTERNAL
+              message: Internal
+    NOT_IMPLEMENTED:
+      description: NOT_IMPLEMENTED
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: NOT_IMPLEMENTED
+              message: Not implemented
+  securitySchemes:
+    accessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

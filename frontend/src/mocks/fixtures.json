@@ -1,0 +1,144 @@
+{
+  "profiles": [
+    {
+      "userId": "00000000-0000-4000-8000-000000000001",
+      "name": "Mira Demo",
+      "role": "DONOR",
+      "accountStatus": "ACTIVE",
+      "createdAt": "2026-01-12T08:30:00Z",
+      "updatedAt": "2026-01-12T08:30:00Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000002",
+      "name": "Dev Demo",
+      "role": "RECIPIENT",
+      "accountStatus": "ACTIVE",
+      "createdAt": "2026-01-12T08:30:00Z",
+      "updatedAt": "2026-01-12T08:30:00Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000003",
+      "name": "Anu Demo",
+      "role": "VOLUNTEER",
+      "accountStatus": "ACTIVE",
+      "createdAt": "2026-01-12T08:30:00Z",
+      "updatedAt": "2026-01-12T08:30:00Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000004",
+      "name": "Noor Demo",
+      "role": "NGO_ADMIN",
+      "accountStatus": "ACTIVE",
+      "createdAt": "2026-01-12T08:30:00Z",
+      "updatedAt": "2026-01-12T08:30:00Z"
+    }
+  ],
+  "donations": [
+    {
+      "donationId": "00000000-0000-4000-8000-000000000005",
+      "donorId": "00000000-0000-4000-8000-000000000001",
+      "itemName": "Fleece blankets",
+      "category": "BLANKET",
+      "quantity": 15,
+      "availableQuantity": 10,
+      "condition": "GOOD",
+      "collectionLocation": "North centre",
+      "status": "PARTIALLY_ALLOCATED",
+      "version": 3,
+      "createdAt": "2026-01-12T08:30:00Z",
+      "updatedAt": "2026-01-12T08:30:00Z",
+      "receivedBy": "00000000-0000-4000-8000-000000000004",
+      "receivedAt": "2026-01-12T08:30:00Z"
+    }
+  ],
+  "requests": [
+    {
+      "requestId": "00000000-0000-4000-8000-000000000006",
+      "recipientId": "00000000-0000-4000-8000-000000000002",
+      "submittedBy": "00000000-0000-4000-8000-000000000002",
+      "requestType": "SELF",
+      "category": "BLANKET",
+      "quantity": 12,
+      "remainingQuantity": 7,
+      "deliveredQuantity": 5,
+      "urgency": "HIGH",
+      "location": "East shelter",
+      "status": "PARTIALLY_ALLOCATED",
+      "version": 4,
+      "createdAt": "2026-01-12T08:30:00Z",
+      "updatedAt": "2026-01-12T08:30:00Z",
+      "reviewedBy": "00000000-0000-4000-8000-000000000004",
+      "reviewedAt": "2026-01-12T08:30:00Z"
+    },
+    {
+      "requestId": "00000000-0000-4000-8000-000000000011",
+      "submittedBy": "00000000-0000-4000-8000-000000000003",
+      "requestType": "VOLUNTEER_ASSISTED",
+      "beneficiaryConsent": true,
+      "beneficiaryReference": "Shelter B-14",
+      "category": "JACKET",
+      "quantity": 2,
+      "remainingQuantity": 2,
+      "deliveredQuantity": 0,
+      "urgency": "MEDIUM",
+      "location": "West shelter",
+      "status": "PENDING",
+      "version": 1,
+      "createdAt": "2026-01-12T08:30:00Z",
+      "updatedAt": "2026-01-12T08:30:00Z"
+    }
+  ],
+  "allocations": [
+    {
+      "allocationId": "00000000-0000-4000-8000-000000000007",
+      "donationId": "00000000-0000-4000-8000-000000000005",
+      "requestId": "00000000-0000-4000-8000-000000000006",
+      "quantity": 5,
+      "allocatedBy": "00000000-0000-4000-8000-000000000004",
+      "status": "DELIVERED",
+      "allocatedAt": "2026-01-12T08:30:00Z",
+      "deliveredAt": "2026-01-12T08:30:00Z"
+    }
+  ],
+  "assignments": [
+    {
+      "allocationId": "00000000-0000-4000-8000-000000000007",
+      "requestId": "00000000-0000-4000-8000-000000000006",
+      "volunteerId": "00000000-0000-4000-8000-000000000003",
+      "quantity": 5,
+      "status": "DELIVERED",
+      "assignedBy": "00000000-0000-4000-8000-000000000004",
+      "assignedAt": "2026-01-12T08:30:00Z",
+      "acceptedAt": "2026-01-12T08:30:00Z",
+      "updatedAt": "2026-01-12T08:30:00Z",
+      "confirmationMethod": "IN_PERSON",
+      "confirmedBy": "00000000-0000-4000-8000-000000000004",
+      "completedAt": "2026-01-12T08:30:00Z"
+    }
+  ],
+  "inventory": [
+    {
+      "donationId": "00000000-0000-4000-8000-000000000005",
+      "itemName": "Fleece blankets",
+      "category": "BLANKET",
+      "availableQuantity": 10
+    }
+  ],
+  "volunteers": [
+    {
+      "userId": "00000000-0000-4000-8000-000000000003",
+      "name": "Anu Demo"
+    }
+  ],
+  "history": [
+    {
+      "allocationId": "00000000-0000-4000-8000-000000000007",
+      "requestId": "00000000-0000-4000-8000-000000000006",
+      "quantity": 5,
+      "completedAt": "2026-01-12T08:30:00Z",
+      "volunteerId": "00000000-0000-4000-8000-000000000003",
+      "donationId": "00000000-0000-4000-8000-000000000005",
+      "category": "BLANKET"
+    }
+  ]
+}

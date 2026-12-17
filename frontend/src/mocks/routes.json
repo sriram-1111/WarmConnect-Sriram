@@ -1,0 +1,382 @@
+[
+  {
+    "method": "GET",
+    "path": "/health",
+    "name": "health",
+    "roles": [],
+    "schema": null,
+    "code": 200,
+    "list": false
+  },
+  {
+    "method": "GET",
+    "path": "/me",
+    "name": "me",
+    "roles": ["DONOR", "RECIPIENT", "VOLUNTEER", "NGO_ADMIN"],
+    "schema": null,
+    "code": 200,
+    "list": false
+  },
+  {
+    "method": "POST",
+    "path": "/me/onboard",
+    "name": "onboard",
+    "roles": [],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "role"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["DONOR", "RECIPIENT"]
+        }
+      }
+    },
+    "code": 201,
+    "list": false
+  },
+  {
+    "method": "GET",
+    "path": "/donations",
+    "name": "donations",
+    "roles": ["DONOR", "NGO_ADMIN"],
+    "schema": null,
+    "code": 200,
+    "list": true
+  },
+  {
+    "method": "POST",
+    "path": "/donations",
+    "name": "donate",
+    "roles": ["DONOR"],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "itemName",
+        "category",
+        "quantity",
+        "condition",
+        "collectionLocation"
+      ],
+      "properties": {
+        "itemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["BLANKET", "JACKET", "SWEATER"]
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["NEW", "GOOD", "FAIR"]
+        },
+        "collectionLocation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "code": 201,
+    "list": false
+  },
+  {
+    "method": "POST",
+    "path": "/donations/{id}/receive",
+    "name": "receive",
+    "roles": ["NGO_ADMIN"],
+    "schema": null,
+    "code": 200,
+    "list": false
+  },
+  {
+    "method": "GET",
+    "path": "/requests",
+    "name": "requests",
+    "roles": ["RECIPIENT", "VOLUNTEER", "NGO_ADMIN"],
+    "schema": null,
+    "code": 200,
+    "list": true
+  },
+  {
+    "method": "POST",
+    "path": "/requests",
+    "name": "submitRequest",
+    "roles": ["RECIPIENT", "VOLUNTEER"],
+    "schema": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requestType",
+            "category",
+            "quantity",
+            "urgency",
+            "location"
+          ],
+          "properties": {
+            "requestType": {
+              "type": "string",
+              "enum": ["SELF"]
+            },
+            "category": {
+              "type": "string",
+              "enum": ["BLANKET", "JACKET", "SWEATER"]
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "urgency": {
+              "type": "string",
+              "enum": ["LOW", "MEDIUM", "HIGH"]
+            },
+            "location": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requestType",
+            "category",
+            "quantity",
+            "urgency",
+            "location",
+            "beneficiaryConsent",
+            "beneficiaryReference"
+          ],
+          "properties": {
+            "requestType": {
+              "type": "string",
+              "enum": ["VOLUNTEER_ASSISTED"]
+            },
+            "category": {
+              "type": "string",
+              "enum": ["BLANKET", "JACKET", "SWEATER"]
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "urgency": {
+              "type": "string",
+              "enum": ["LOW", "MEDIUM", "HIGH"]
+            },
+            "location": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            },
+            "beneficiaryConsent": {
+              "type": "boolean",
+              "enum": [true]
+            },
+            "beneficiaryReference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            }
+          }
+        }
+      ]
+    },
+    "code": 201,
+    "list": false
+  },
+  {
+    "method": "POST",
+    "path": "/requests/{id}/approve",
+    "name": "approve",
+    "roles": ["NGO_ADMIN"],
+    "schema": null,
+    "code": 200,
+    "list": false
+  },
+  {
+    "method": "POST",
+    "path": "/requests/{id}/reject",
+    "name": "reject",
+    "roles": ["NGO_ADMIN"],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rejectionReason"],
+      "properties": {
+        "rejectionReason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "code": 200,
+    "list": false
+  },
+  {
+    "method": "GET",
+    "path": "/inventory",
+    "name": "inventory",
+    "roles": ["NGO_ADMIN"],
+    "schema": null,
+    "code": 200,
+    "list": true
+  },
+  {
+    "method": "GET",
+    "path": "/allocations",
+    "name": "allocations",
+    "roles": ["NGO_ADMIN"],
+    "schema": null,
+    "code": 200,
+    "list": true
+  },
+  {
+    "method": "POST",
+    "path": "/allocations",
+    "name": "allocate",
+    "roles": ["NGO_ADMIN"],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allocationId", "donationId", "requestId", "quantity"],
+      "properties": {
+        "allocationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "donationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
+      }
+    },
+    "code": 201,
+    "list": false
+  },
+  {
+    "method": "GET",
+    "path": "/volunteers",
+    "name": "volunteers",
+    "roles": ["NGO_ADMIN"],
+    "schema": null,
+    "code": 200,
+    "list": true
+  },
+  {
+    "method": "GET",
+    "path": "/assignments",
+    "name": "assignments",
+    "roles": ["VOLUNTEER", "NGO_ADMIN"],
+    "schema": null,
+    "code": 200,
+    "list": true
+  },
+  {
+    "method": "POST",
+    "path": "/assignments",
+    "name": "assign",
+    "roles": ["NGO_ADMIN"],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allocationId", "volunteerId"],
+      "properties": {
+        "allocationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "volunteerId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "code": 201,
+    "list": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/assignments/{id}/status",
+    "name": "advance",
+    "roles": ["VOLUNTEER"],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["ACCEPTED", "IN_TRANSIT", "AWAITING_CONFIRMATION"]
+        }
+      }
+    },
+    "code": 200,
+    "list": false
+  },
+  {
+    "method": "POST",
+    "path": "/assignments/{id}/confirm",
+    "name": "confirm",
+    "roles": ["NGO_ADMIN"],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["confirmationMethod"],
+      "properties": {
+        "confirmationMethod": {
+          "type": "string",
+          "enum": ["IN_PERSON", "PHONE"]
+        }
+      }
+    },
+    "code": 200,
+    "list": false
+  },
+  {
+    "method": "GET",
+    "path": "/history",
+    "name": "history",
+    "roles": ["NGO_ADMIN"],
+    "schema": null,
+    "code": 200,
+    "list": true
+  }
+]

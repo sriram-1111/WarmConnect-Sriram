@@ -1,0 +1,17 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install "$(cat .nvmrc)"
+        - npm ci --prefix frontend
+    build:
+      commands:
+        - VITE_API_MODE=real npm run build --prefix frontend
+  artifacts:
+    baseDirectory: frontend/dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - ~/.npm/**/*

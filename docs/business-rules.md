@@ -1,0 +1,9 @@
+# Transaction rules
+
+Only active NGO_ADMIN can receive, review, reserve, assign or confirm. Condition receipt on SUBMITTED and existing version. Set availability to quantity once. Require valid consent before assisted submission, never collect government ID, personal contact details or require a beneficiary phone. Enforce OpenAPI ranges, reject blank strings, trim text and reject unexpected fields.
+
+For allocation use the client-generated UUID as allocationId, stable across retries. Read donation and request consistently. Check receivedAt, legal states, same category, positive integer quantity and both balances. Compute next values with reserve. In ONE TransactWriteItems call conditionally update both rows and put allocation with attribute_not_exists(allocationId). Each update checks observed version, allowed status, category and balance >= quantity. Require receipt on donation. Set next counts, timestamps and statuses and increment versions on every edit. Map conditional failures to 409. Re-read before retry, never issue separate writes. For 10 blankets and two concurrent requests for 7 each, exactly one succeeds and 3 remain.
+
+Assign only an active VOLUNTEER to an ALLOCATED record with a conditional put keyed by allocationId. Volunteer updates require stored volunteerId and expected prior state. Confirmation transaction checks matching allocation and assignment IDs, requestId and quantity. Atomically change AWAITING_CONFIRMATION → DELIVERED with method, admin and time, change ALLOCATED → DELIVERED with timestamp and increment request deliveredQuantity under version condition. Never exceed reserved quantity. On conflict return 409 without writing. Only this transaction may complete a request. History is derived, never separately inserted in DynamoDB.
+
+The foundation contains pure helpers, simulation tests and stubs. Member 2 implements these transactions and Member 3 verifies them against AWS.

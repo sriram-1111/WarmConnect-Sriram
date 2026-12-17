@@ -1,0 +1,29 @@
+export const mockMode =
+  import.meta.env.DEV && import.meta.env.VITE_API_MODE === 'mock';
+export function createClient(session) {
+  return async (path, { method = 'GET', body } = {}) => {
+    if (!/^\/[a-z]+(?:\/[\w-]+)*(?:\?.*)?$/.test(path))
+      throw Error('Invalid API path');
+    if (mockMode) return session.mock(path, { method, body }, session.profile);
+    const base = import.meta.env.VITE_API_BASE_URL;
+    if (!base) throw Error('API URL is missing');
+    const token = await session.accessToken();
+    const res = await fetch(base + path, {
+      method,
+      headers: {
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+    const payload = await res.json();
+    if (!res.ok) {
+      const error = payload.error ?? {
+        code: 'HTTP_ERROR',
+        message: payload.message || 'Request failed',
+      };
+      throw Object.assign(Error(error.message), { status: res.status, error });
+    }
+    return payload;
+  };
+}
