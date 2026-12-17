@@ -6,7 +6,7 @@ import {
   Snowflake,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import art from './winter.svg';
+import art from './relief.webp';
 const steps = [
   [
     PackageOpen,
@@ -38,22 +38,28 @@ export default function Landing() {
             <em>delivering warmth.</em>
           </h1>
           <p className="intro">
-            Give winter essentials or request support. We bring donors,
-            volunteers and local aid workers together to help families stay
-            warm.
+            A donated blanket only helps when it reaches someone. Offer winter
+            supplies or request help, and follow each delivery from collection
+            to confirmation.
           </p>
           <div className="flex gap-3 flex-wrap">
-            <Link to="/register" className="btn">
+            <Link to="/register?role=DONOR" className="btn">
               Donate supplies <ArrowRight size={18} />
             </Link>
-            <Link to="/register" className="btn secondary">
+            <Link to="/register?role=RECIPIENT" className="btn secondary">
               Request support
             </Link>
           </div>
+          <Link
+            className="inline-block mt-6 underline underline-offset-4"
+            to="/login"
+          >
+            Already a volunteer? Sign in →
+          </Link>
         </div>
         <img
           src={art}
-          alt="A box of warm clothes in a snowy mountain village"
+          alt="A volunteer handing folded blankets to a woman in the mountains"
         />
       </section>
       <section id="how">

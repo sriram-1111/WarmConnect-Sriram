@@ -101,11 +101,14 @@ export function Navbar() {
           <HeartHandshake size={34} strokeWidth={2.3} />
           WarmConnect
         </Link>
-        <Link className="hidden md:block ml-auto mr-8" to="/#how">
+        <a className="hidden md:block ml-auto mr-8" href="/#how">
           How it works
-        </Link>
+        </a>
         {profile ? (
-          <button onClick={signOut}>Sign out</button>
+          <>
+            <Link to={homes[profile.role]}>Dashboard</Link>
+            <button onClick={signOut}>Sign out</button>
+          </>
         ) : (
           <>
             <Link to="/login">Log in</Link>

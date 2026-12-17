@@ -5,9 +5,12 @@ import routes from './routes.json' with { type: 'json' };
 const validation = formats(new Ajv());
 const validId = validation.compile({ type: 'string', format: 'uuid' });
 export const profiles = fixtures.profiles;
-export function createMock() {
-  const { donations, requests, assignments, allocations, history, volunteers } =
+export function createMock(storage) {
+  const data =
+    JSON.parse(storage?.getItem('demo-v1') ?? 'null') ??
     structuredClone(fixtures);
+  const { donations, requests, assignments, allocations, history, volunteers } =
+    data;
   const fail = (status, message) => {
     throw Object.assign(Error(message), {
       status,
@@ -262,6 +265,8 @@ export function createMock() {
           fail(404, 'Unknown operation');
       }
     }
-    return { data: structuredClone(execute()) };
+    const result = structuredClone(execute());
+    storage?.setItem('demo-v1', JSON.stringify(data));
+    return { data: result };
   };
 }

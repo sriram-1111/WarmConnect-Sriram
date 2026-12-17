@@ -1,25 +1,17 @@
 import Dashboard from '../../layouts/Dashboard';
-import { requests, jobs } from '../../utils/columns';
-export default function NGO() {
+export default function Ngo() {
   return (
     <Dashboard
-      title="NGO overview"
+      title="Relief operations"
       tabs={{
-        Requests: requests,
-        Inventory: [
-          '/inventory',
-          { itemName: 'Lot', availableQuantity: 'Available' },
-        ],
-        Assignments: jobs,
-        History: [
-          '/history',
-          {
-            category: 'Category',
-            quantity: 'Delivered',
-            completedAt: 'Confirmed',
-          },
-        ],
+        donations: 'Donations',
+        inventory: 'Inventory',
+        requests: 'Requests',
+        allocations: 'Allocations',
+        assignments: 'Deliveries',
+        history: 'History',
       }}
+      create=""
     />
   );
 }

@@ -1,7 +1,10 @@
 import Dashboard from '../../layouts/Dashboard';
-import { requests } from '../../utils/columns';
 export default function Recipient() {
   return (
-    <Dashboard title="Recipient dashboard" tabs={{ 'My requests': requests }} />
+    <Dashboard
+      title="My requests"
+      tabs={{ requests: 'Request history' }}
+      create="New request"
+    />
   );
 }

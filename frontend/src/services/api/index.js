@@ -1,12 +1,15 @@
 export const mockMode =
-  import.meta.env.DEV && import.meta.env.VITE_API_MODE === 'mock';
+  import.meta.env.DEV &&
+  import.meta.env.VITE_API_MODE === 'mock' &&
+  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 export function createClient(session) {
   return async (path, { method = 'GET', body } = {}) => {
     if (!/^\/[a-z]+(?:\/[\w-]+)*(?:\?.*)?$/.test(path))
       throw Error('Invalid API path');
     if (mockMode) return session.mock(path, { method, body }, session.profile);
     const base = import.meta.env.VITE_API_BASE_URL;
-    if (!base) throw Error('API URL is missing');
+    if (!base || (import.meta.env.PROD && !base.startsWith('https://')))
+      throw Error('API URL is missing');
     const token = await session.accessToken();
     const res = await fetch(base + path, {
       method,
@@ -18,6 +21,7 @@ export function createClient(session) {
     });
     const payload = await res.json();
     if (!res.ok) {
+      if (res.status === 401) session.expire();
       const error = payload.error ?? {
         code: 'HTTP_ERROR',
         message: payload.message || 'Request failed',

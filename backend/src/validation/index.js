@@ -27,6 +27,9 @@ export function parse(event, route, id) {
     query.cursor === ''
   )
     fail(400, 'Invalid input');
+  if (body)
+    for (const key of Object.keys(body))
+      if (typeof body[key] === 'string') body[key] = body[key].trim();
   return { body, id, query };
 }
 export const positive = (n) => Number.isSafeInteger(n) && n > 0 && n <= 1000000;

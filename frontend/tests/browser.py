@@ -1,0 +1,102 @@
+"""Run against local Vite mock mode. Requires Playwright for Python."""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import shutil, os
+
+base = os.getenv('LOCAL_ORIGIN','http://localhost:5178')
+out = Path(__file__).resolve().parents[2] / 'docs/screenshots'
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+    page = browser.new_page(viewport={'width':1366,'height':900})
+    page.set_default_timeout(4000)
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    def click(name):
+        page.get_by_text(name, exact=True).first.click()
+    def shot(name):
+        page.wait_for_selector('h1')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if os.getenv('SCREENSHOTS'):
+            page.screenshot(path=out/(name+'.jpg'),quality=85, full_page=True)
+    def field(name,value):
+        page.locator('dialog [name='+name+']').fill(value)
+    def save(action):
+        page.locator('dialog').get_by_role('button',name=action,exact=True).click()
+        page.wait_for_selector('dialog',state='detached')
+        page.wait_for_selector('dl')
+    def act(action):
+        click(action)
+        save(action)
+    def switch(role):
+        if page.get_by_text('Sign out',exact=True).count():
+            click('Sign out')
+        else:
+            click('Log in')
+        click(role)
+        page.wait_for_selector('dl')
+    page.goto(base)
+    page.get_by_text('Local demo',exact=False).first.wait_for()
+    page.wait_for_function('document.images[0]?.naturalWidth>0')
+    shot('home')
+    switch('DONOR')
+    click('New donation')
+    field('itemName','Mountain blankets')
+    field('quantity','0')
+    field('collectionLocation','Hill depot')
+    assert not page.locator('dialog form').first.evaluate('form=>form.checkValidity()')
+    field('quantity','20')
+    save('New donation')
+    page.reload()
+    page.get_by_text('Mountain blankets').wait_for()
+    shot('donor')
+    switch('NGO ADMIN')
+    act('Receive donation')
+    click('Inventory')
+    page.get_by_text('Mountain blankets').wait_for()
+    switch('RECIPIENT')
+    click('New request')
+    field('quantity','12')
+    field('location','River shelter')
+    save('New request')
+    switch('VOLUNTEER')
+    click('Assisted request')
+    field('beneficiaryReference','Sample 42')
+    field('quantity','9')
+    field('location','Pine shelter')
+    assert not page.locator('dialog form').first.evaluate('form=>form.checkValidity()')
+    page.get_by_role('checkbox').check()
+    save('Assisted request')
+    switch('NGO ADMIN')
+    click('Requests')
+    def choose(location,action):
+        page.locator('.record').filter(has_text=location).get_by_text(action,exact=True).click()
+        save(action)
+    choose('River shelter','Approve')
+    choose('Pine shelter','Approve')
+    shot('operations')
+    page.locator('.record').filter(has_text='River shelter').get_by_text('Allocate stock').click()
+    field('quantity','8')
+    save('Allocate stock')
+    click('Allocations')
+    act('Assign volunteer')
+    page.set_viewport_size({'width':390,'height':844})
+    switch('VOLUNTEER')
+    act('Accept task')
+    shot('mobile')
+    act('Start delivery')
+    act('Report handoff')
+    switch('NGO ADMIN')
+    click('Deliveries')
+    act('Confirm delivery')
+    click('History')
+    page.locator('.record').filter(has_text='Mountain blankets').wait_for()
+    page.reload()
+    click('History')
+    page.locator('.record').filter(has_text='Mountain blankets').wait_for()
+    shot('history')
+    switch('RECIPIENT')
+    page.get_by_text('Delivered · 8 of 12').wait_for()
+    shot('recipient')
+    assert not errors, errors
+    print('PASS demo login, validation, four roles, delivery, refresh, phone and desktop')
+    browser.close()
