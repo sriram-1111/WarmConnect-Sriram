@@ -2,7 +2,7 @@
 
 openapi.yaml governs. Bearer Cognito access token except health. All fields required unless marked ?. Objects reject extra keys. Each example shows the permitted response projection. Lists accept optional limit (1–50, default 20) and opaque cursor. Missing nextCursor ends pagination.
 
-400 INVALID_INPUT, 401 UNAUTHENTICATED, 403 FORBIDDEN, 404 NOT_FOUND, 409 CONFLICT (state, duplicate, stock or version), 501 NOT_IMPLEMENTED, 500 INTERNAL. Example Lambda error `{"error":{"code":"CONFLICT","message":"Insufficient stock"}}`. Gateway token failures may use its own message.
+400 INVALID_INPUT, 401 UNAUTHENTICATED, 403 FORBIDDEN, 404 NOT_FOUND, 409 CONFLICT (state, duplicate, stock or version), 500 INTERNAL. Example Lambda error `{"error":{"code":"CONFLICT","message":"Insufficient stock"}}`. Gateway token failures may use its own message.
 
 ## GET /health
 
@@ -558,3 +558,5 @@ No body.
 The examples above are independent snapshots. For path examples replace {id} with the corresponding donationId, requestId or allocationId UUID. All POST and PATCH body fields in the applicable example are required. No additional client fields are accepted. Use JSON Content-Type. Optional response fields are marked with ? in database-schema.md. Omit absent fields. For a paginated example send GET /donations?limit=1 then GET /donations?limit=1&cursor=VALUE with the URL-encoded data.nextCursor. Pages include only the authorized items projection. Generic error codes above apply to Lambda responses. The API client throws with status and error fields for non-success.
 
 All IDs including actors are UUIDs. Use UTC date-time strings, nonblank text up to 120 characters and quantities from 1 through 1000000. Counters can reach zero. Categories BLANKET, JACKET, SWEATER. Condition NEW, GOOD, FAIR. Urgency LOW, MEDIUM, HIGH. See state-transitions.md for allowed changes. Confirmation methods IN_PERSON and PHONE record the admin's verification method without storing a number. Phone ownership is never required.
+
+Active GET /assignments rows include category, collectionLocation and deliveryLocation, joined after volunteer filtering. These optional fields are omitted on delivery and on mutation responses. They never include beneficiary details.

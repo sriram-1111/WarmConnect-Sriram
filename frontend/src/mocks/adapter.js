@@ -66,7 +66,17 @@ export function createMock() {
       const rows = {
         donations: own(donations, 'donorId'),
         requests: own(requests, 'submittedBy'),
-        assignments: own(assignments, 'volunteerId'),
+        assignments: own(assignments, 'volunteerId').map((j) => {
+          if (j.status === 'DELIVERED') return j;
+          const a = find(allocations, 'allocationId', j.allocationId);
+          const d = find(donations, 'donationId', a.donationId);
+          return {
+            ...j,
+            category: d.category,
+            collectionLocation: d.collectionLocation,
+            deliveryLocation: find(requests, 'requestId', j.requestId).location,
+          };
+        }),
         allocations,
         volunteers,
         history,

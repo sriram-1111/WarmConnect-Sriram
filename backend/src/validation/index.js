@@ -2,7 +2,7 @@ import Ajv from 'ajv';
 import formats from 'ajv-formats';
 import { fail } from '../utils/http.js';
 const ajv = formats(new Ajv());
-const validId = ajv.compile({ type: 'string', format: 'uuid' });
+export const validId = ajv.compile({ type: 'string', format: 'uuid' });
 export function parse(event, route, id) {
   let body;
   if (event.body) {

@@ -31,11 +31,12 @@ export const createHandler =
         e.status &&
         e.code &&
         e instanceof Error &&
-        [400, 401, 403, 404, 409, 501].includes(e.status)
+        [400, 401, 403, 404, 409].includes(e.status)
       )
         return response(e.status, {
           error: { code: e.code, message: e.message },
         });
+      console.error('Request failed', event.requestContext?.requestId, e.name);
       return response(500, {
         error: { code: 'INTERNAL', message: 'Unexpected server error' },
       });

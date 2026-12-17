@@ -37,10 +37,10 @@ test('authentication required', async () =>
   assert.equal((await call('/me', 'GET', undefined, false)).statusCode, 401));
 test('profile overrides role claim', async () =>
   assert.equal((await call('/inventory')).statusCode, 403));
-test('domain stub has honest error envelope', async () =>
+test('unknown route has honest error envelope', async () =>
   assert.equal(
-    JSON.parse((await call('/donations')).body).error.code,
-    'NOT_IMPLEMENTED',
+    JSON.parse((await call('/unknown')).body).error.code,
+    'NOT_FOUND',
   ));
 test('legal and illegal progress', () => {
   assert.equal(advance('ASSIGNED', 'ACCEPTED'), 'ACCEPTED');
