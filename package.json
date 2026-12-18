@@ -7,6 +7,6 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "npm run build --prefix frontend",
-    "test": "npm test --prefix frontend && npm test --prefix backend"
+    "test": "npm test --prefix frontend && npm test --prefix backend && node --test infrastructure/scripts/release.test.mjs"
   }
 }

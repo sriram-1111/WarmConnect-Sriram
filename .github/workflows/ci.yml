@@ -19,6 +19,7 @@ jobs:
       - run: npm run lint --prefix frontend
       - run: npm test --prefix frontend
       - run: npm run lint --prefix backend
+      - run: node --test infrastructure/scripts/release.test.mjs
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

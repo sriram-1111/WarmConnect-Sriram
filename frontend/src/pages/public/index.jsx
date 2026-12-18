@@ -49,13 +49,16 @@ export default function Landing() {
             </Link>
           </div>
           <figure>
-            <img
-              fetchPriority="high"
-              width="1254"
-              height="1254"
-              src={art}
-              alt="A volunteer handing folded blankets to a woman in the mountains"
-            />
+            <picture>
+              <source media="(max-width: 620px)" srcSet="/relief-mobile.webp" />
+              <img
+                fetchPriority="high"
+                width="1254"
+                height="1254"
+                src={art}
+                alt="A volunteer handing folded blankets to a woman in the mountains"
+              />
+            </picture>
             <svg aria-hidden="true" viewBox="0 0 120 80" className="stitch">
               <path
                 d="M8 54 Q60 4 110 38 M29 69 Q70 28 109 56"

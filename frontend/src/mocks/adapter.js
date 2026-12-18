@@ -9,8 +9,14 @@ export function createMock(storage) {
   const data =
     JSON.parse(storage?.getItem('demo-v1') ?? 'null') ??
     structuredClone(fixtures);
-  const { donations, requests, assignments, allocations, history, volunteers } =
-    data;
+  const {
+    donations,
+    requests,
+    assignments,
+    allocations,
+    history,
+    volunteers = fixtures.volunteers,
+  } = data;
   const fail = (status, message) => {
     throw Object.assign(Error(message), {
       status,

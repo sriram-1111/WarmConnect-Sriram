@@ -1212,3 +1212,25 @@ progress::-webkit-progress-value {
     min-height: 40px;
   }
 }
+@media (max-width: 460px) {
+  .demo {
+    font-size: 11px;
+  }
+  .demo button {
+    margin-left: 5px;
+  }
+  .demo button:first-of-type {
+    margin-left: 10px;
+  }
+}
+@media print {
+  .demo {
+    display: block !important;
+  }
+  .demo button {
+    display: none;
+  }
+  .panel {
+    print-color-adjust: exact;
+  }
+}

@@ -143,6 +143,23 @@ export function AuthProvider({ children }) {
           Local demo · Synthetic data only{' '}
           <button
             onClick={() => {
+              sessionStorage.setItem(
+                'demo-v1',
+                JSON.stringify({
+                  donations: [],
+                  requests: [],
+                  assignments: [],
+                  allocations: [],
+                  history: [],
+                }),
+              );
+              location.reload();
+            }}
+          >
+            Start empty
+          </button>
+          <button
+            onClick={() => {
               sessionStorage.removeItem('demo-v1');
               location.reload();
             }}

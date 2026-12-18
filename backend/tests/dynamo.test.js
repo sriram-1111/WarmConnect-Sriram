@@ -168,6 +168,10 @@ test(
       ),
     );
     assert.deepEqual(race.map((r) => r.code).sort(), [201, 409]);
+    console.log(
+      'Verified race: 10 available, two simultaneous reservations for 7. HTTP',
+      race.map((r) => r.code).join(' and '),
+    );
     const win = race.findIndex((r) => r.code === 201);
     const { allocationId, requestId } = requests[win];
     const partial = { ...requests[1 - win], quantity: 1 };
@@ -176,6 +180,7 @@ test(
       (await call(admin, '/inventory')).items[0].availableQuantity,
       3,
     );
+    console.log('Verified remaining inventory: 3 blankets');
     await call(admin, '/allocations', partial, 201);
     await call(admin, '/allocations', partial, 409);
     assert.equal(
