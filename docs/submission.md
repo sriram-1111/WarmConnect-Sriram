@@ -18,3 +18,7 @@ The React client uses Cognito and an HTTP API. A Node.js Lambda authorizes opera
 - [ ] Record the demo, check video sharing and omit secrets or personal details
 - [ ] Add only verified URLs. Verify judge access to code without changing visibility without permission
 - [ ] Submit required fields, credits and AI disclosure before the deadline. Plan cleanup after judging
+
+## V2 differentiator
+
+Recommendations use manually entered urgency, approval order and verified stock. Staff review the quantity, and DynamoDB conditions remain authoritative. A donor sees confirmed units without seeing recipient records. Activity views and exported category counts explain where stock went. See [technical evidence](verification-v2.md) and [both presentation scripts](demo-plan.md).

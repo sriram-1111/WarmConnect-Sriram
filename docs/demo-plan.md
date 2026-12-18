@@ -1,16 +1,31 @@
-# Three-minute video script
+# Judge demonstration
 
-Use fresh synthetic accounts in the approved deployment and hide credentials and browser storage. Until verified, explicitly label the video as a local demo. In mock mode use one tab and switch profiles, starting with Reset data. The sample store already has other lots. Select Mountain blankets by its identifier and compare per-lot changes.
+Use synthetic accounts exclusively. With verified AWS access, start with isolated test accounts and a clean demo stack. Use separate browser profiles, password recovery and individual invitations through approved channels. Judges can use time-limited test identities provisioned by the operator or watch a supervised session. Never publish credentials, enable a production role picker or record tokens. Disable test profiles when judging ends.
 
-| Time | Screen and narration |
+For the development fallback run `npm run dev`, open http://localhost:5178, click Start empty once, then Log in. Announce the synthetic local adapter. Keep the banner visible. Switch roles via Sign out in the same tab. Refresh preserves records. Reset data restores the original fixtures. Keep the separate race test terminal ready per testing-plan.md.
+
+## Three-minute script
+
+| Time | Show and say |
 |---|---|
-| 0:00–0:18 | Landing. “A pledge can be mistaken for stock. WarmConnect tracks what arrived, what was reserved and what someone actually received.” |
-| 0:18–0:42 | Donor offers 20 Mountain blankets, GOOD, Hill depot. Admin opens Donations. “The lot contributes zero until we see the blankets in person.” Receive once and show the 20-unit lot in Inventory. |
-| 0:42–1:08 | Recipient requests 12 blankets at River shelter. Volunteer creates a high-priority assisted request for 14 at Pine shelter, reference Sample 42. Show the consent requirement. “Someone without a phone can ask for help through a trusted volunteer.” |
-| 1:08–1:38 | Admin filters by priority and approves both. Reserve 8 from Mountain blankets for River. Try 13 for Pine. “The lot only has 12 left.” Show form rejection, then reserve 12 for Pine. Show the 4 and 2 units still needed. |
-| 1:38–1:56 | Show the actual DynamoDB Local test result, or the live race result if run. “With ten items and two reservations for seven, only one succeeds. The other conflicts. Three remain.” Explain unique IDs and version checks. |
-| 1:56–2:23 | Assign River's 8 units to Anu under Allocations. As Anu accept, start and report handoff. “Reporting the handoff leaves the delivery awaiting staff confirmation.” |
-| 2:23–2:47 | Admin verifies in person and confirms. Reload History and the recipient view. “Eight have arrived. The request remains open until all twelve have been delivered.” |
-| 2:47–3:00 | Show the diagram. “Cognito identifies each user. Lambda enforces their permissions. DynamoDB commits stock, demand and reservations together.” State actual deployment status and close. |
+| 0:00–0:20 | “A pledge of ten blankets is not ten blankets ready to hand out. WarmConnect follows the physical goods all the way to verified delivery.” Offer ten Mountain blankets in GOOD condition at Hill depot. |
+| 0:20–0:38 | As NGO admin show zero available, then Donations → Receive donation. Confirm and show ten available. “Only staff who received the lot can add it to stock.” |
+| 0:38–1:05 | A recipient asks for seven blankets at River shelter with HIGH urgency. A volunteer creates an assisted request for four at Pine shelter, MEDIUM urgency, Sample 42, with consent. “An account or smartphone is optional for the person receiving help.” |
+| 1:05–1:33 | Approve both. Show the shortage of one. “Urgency and approval order make this choice explainable. Seven for River leaves three for Pine. Staff decide.” Review River's suggestion and allocate seven. |
+| 1:33–1:52 | Show a separate run of the DynamoDB Local test with isolated records. “Two admins each try to reserve seven of ten. One succeeds, one conflicts, three remain.” Only describe this as live AWS if the authorized cloud test actually ran. |
+| 1:52–2:20 | Allocations → Assign volunteer. As assigned volunteer accept, start delivery, report handoff. “The volunteer cannot mark this delivered.” |
+| 2:20–2:45 | Admin opens Deliveries and verifies in person. Confirm, open History and refresh. “We still have three in stock. Now seven count as delivered.” Show completed recipient and verified donor total. |
+| 2:45–3:00 | Show architecture and actual deployment status. “Cognito identifies the caller, Lambda checks staff privileges and DynamoDB commits the linked changes together.” |
 
-The UI checks limits before sending. For a server rejection use the shortage test, or keep an older allocation dialog open in a second authenticated admin session, consume stock from the first, then submit the stale dialog and show the 409. Do not present client validation as proof of database concurrency.
+## Five-minute extended script
+
+Use the same quantities and roles. Prepare the sample accounts before starting.
+
+- 0:00–0:40. Show the public page and the problem of double-counted pledges. Submit the ten blankets. Inspect the donor timeline and zero verified impact.
+- 0:40–1:15. Show inventory before and after staff receipt. Explain the conditional version check and demonstrate the blocked duplicate in the test output.
+- 1:15–2:00. Submit River's request and show that an assisted request needs consent. Enter only the sample reference and delivery point. Staff filter the queue by priority and approve both.
+- 2:00–2:40. Inspect supply versus demand, the shortage and recommendation explanations. Reserve seven after explicit review. Show that the next allocation can cover only three of four. No beneficiary is rejected by the ranking.
+- 2:40–3:15. Run the isolated race. Explain the two version conditions and unique allocation key. Point to HTTP 201, HTTP 409 and three remaining. Return to the unchanged demonstration dataset.
+- 3:15–4:00. Assign River's delivery. Switch to the volunteer on mobile, inspect both locations, accept, start and report handoff. Show the awaiting-confirmation stage.
+- 4:00–4:35. Verify as staff. Inspect confirmed history, activity and the donor's count after refresh. Show the recipient's remaining total of zero and seven confirmed.
+- 4:35–5:00. Export the aggregate CSV and point out the absence of names and addresses. Show the architecture diagram, CI result, what was verified locally and what remains to test on AWS.

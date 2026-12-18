@@ -1,10 +1,12 @@
-# WarmConnect
+# WarmConnect V2
 **Connecting Kindness, Delivering Warmth.** Independent AWS Winter Hacks India implementation by Sriram.
 
 A pledge of twenty blankets does not mean twenty blankets are ready to hand out. Winter relief teams need to distinguish pledged items, physical stock, outstanding demand and confirmed deliveries. WarmConnect ties each stage to a person, a quantity and a timestamp. A volunteer can request aid with consent for someone who has no account or phone.
 
 ![WarmConnect landing page in local demo mode](docs/screenshots/home.jpg)
-![NGO reviewing requests in local demo mode](docs/screenshots/operations.jpg)
+![Operations dashboard with verified supply and demand](docs/screenshots/overview.jpg)
+
+[Request queue](docs/screenshots/operations.jpg)
 
 [Donor](docs/screenshots/donor.jpg) · [Mobile volunteer](docs/screenshots/mobile.jpg) · [Recipient](docs/screenshots/recipient.jpg) · [History](docs/screenshots/history.jpg). These are actual local screenshots using synthetic records. The landing photo is an AI-generated illustration.
 
@@ -14,6 +16,14 @@ A pledge of twenty blankets does not mean twenty blankets are ready to hand out.
 - Recipients see approval, rejection reasons, reserved units and verified delivery totals.
 - Authorized volunteers submit assisted requests with consent, accept assignments and report handoffs.
 - NGO administrators receive lots, prioritize requests, allocate from matching lots, assign volunteers, confirm deliveries and review distribution history. Search, sorting and counters use the signed-in user's data.
+
+## Technical differentiators
+
+**Explainable allocation.** Staff see eligible requests in urgency and approval order. The preview subtracts earlier proposals from its working balance. No allocation happens until an administrator reviews it. The server checks actual stock again. A shortage never causes automatic rejection.
+
+**Verified impact.** Each administrator confirmation updates the assignment, allocation, donor lot and recipient request in a single conditional transaction. A lost response can be retried without doubling the count. Role-scoped activity, timelines and search draw on authorized records. Staff can print or export category totals without names or locations.
+
+**Measured performance.** Lighthouse on the local production landing page scored 99 performance and 100 accessibility. See [measurement conditions and test evidence](docs/verification-v2.md).
 
 ## Architecture
 
@@ -39,20 +49,17 @@ Use Node.js 24.22.3, Git and npm. From a fresh clone in Bash run
 ```sh
 git clone https://github.com/sriram-1111/WarmConnect-Sriram.git
 cd WarmConnect-Sriram
-npm ci --prefix frontend
-npm ci --prefix backend
-cp frontend/.env.example frontend/.env.local
-npm run dev --prefix frontend -- --port 5178 --strictPort
+npm run dev
 ```
 
-Open the local Vite address. Log in as a sample profile. Sign out and switch profiles in the same tab. Reload preserves the sample store. Reset data restores fixtures. Use synthetic information only. Run `npm start --prefix backend` separately to check public health on port 3000. The mock adapter runs independently of that server.
+The root command installs missing packages and starts the local demo on http://localhost:5178 in PowerShell or Git Bash. No AWS access is needed. Open the local Vite address. Use Start empty for the judge scenario, or log in as a sample profile. Sign out and switch profiles in the same tab. Reload preserves the sample store. Reset data restores fixtures. Use synthetic information only. Run `npm start --prefix backend` separately to check public health on port 3000. The mock adapter runs independently of that server.
 
 ## Configuration and release
 
 - `frontend/src` holds pages, shared controls, Fetch and Cognito adapters, and development-only fixtures. VITE_API_MODE=mock works on local development loopback only. For AWS set it to real and provide VITE_API_BASE_URL, VITE_COGNITO_USER_POOL_ID, VITE_COGNITO_CLIENT_ID, VITE_COGNITO_DOMAIN and VITE_AUTH_REDIRECT_URL from the deployment. Vite values are public.
 - `backend/src` contains the handler, validation, middleware, domain modules and data access. SAM injects PROFILES_TABLE, DONATIONS_TABLE, REQUESTS_TABLE, ALLOCATIONS_TABLE and ASSIGNMENTS_TABLE. Lambda provides region and role credentials.
-- `infrastructure/` contains SAM, DynamoDB Local and release scripts. `amplify.yml` builds the SPA. After account and cost approval connect only the independent repo to Amplify, set the variables in the [deployment guide](docs/deployment.md), run `bash infrastructure/scripts/deploy.sh`, apply its public outputs and verify using `bash infrastructure/scripts/smoke.sh`.
-- `docs/` holds [setup](docs/development-setup.md), [verification](docs/testing-plan.md), [status](docs/status.md), [submission checklist](docs/submission.md) and [video script](docs/demo-plan.md).
+- `infrastructure/` contains SAM, DynamoDB Local and release scripts. `amplify.yml` builds the SPA. After account and cost approval connect only the independent repo to Amplify, set the variables in the [deployment guide](docs/deployment.md), run `bash infrastructure/scripts/deploy.sh`, run the guarded hosting script described in the guide and verify using `bash infrastructure/scripts/smoke.sh`.
+- `docs/` holds [setup](docs/development-setup.md), [verification](docs/testing-plan.md), [status](docs/status.md), [submission checklist](docs/submission.md) and [three- and five-minute scripts](docs/demo-plan.md).
 
 ## Verification
 
@@ -69,6 +76,6 @@ The last step requires SAM CLI. For transaction coverage run DynamoDB Local and 
 
 ## Limitations and credits
 
-One NGO, one category per request and one volunteer per allocation. Dashboard scans suit small datasets. Use Refresh for concurrent changes. There is no cancellation or reassignment. Confirmation records an admin's attestation. Session expiry requires login. A live AWS deployment has not been verified. No production readiness claim is made.
+One NGO, one category per request and one volunteer per allocation. Dashboard scans suit small datasets. Use Refresh for concurrent changes. There is no cancellation or reassignment. Confirmation records an admin's attestation. Valid refresh tokens renew sessions. Expired or revoked sessions require login. Reports pause if any source exceeds its bounded data window. A live AWS deployment has not been verified. No production readiness claim is made.
 
-Built by Sriram with OpenAI Codex for engineering and testing, and OpenAI image generation for the landing visual. Based on the shared WarmConnect foundation at commit 73d7599. Original Git history and [source brief](docs/original/foundation-brief.md) are retained for attribution. Historical team instructions do not govern this independent edition.
+Built by Sriram with OpenAI Codex for engineering and testing, and OpenAI image generation for the landing visual. DM Sans and Newsreader are bundled locally via Fontsource under their SIL Open Font Licenses. Based on the shared WarmConnect foundation at commit 73d7599. Original Git history and [source brief](docs/original/foundation-brief.md) are retained for attribution. Historical team instructions do not govern this independent edition.

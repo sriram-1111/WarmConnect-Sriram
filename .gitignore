@@ -14,3 +14,4 @@ credentials*
 samconfig.toml
 .DS_Store
 infrastructure/scripts/target/
+lighthouse-local.json

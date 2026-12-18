@@ -6,7 +6,7 @@ Baseline 5f5ad3f is the private independent implementation. The verified reposit
 - [x] Redesign the public site, workspace, forms, navigation, data displays and timelines. Bound the active dataset, abort stale loads, refresh only affected sources and split noncritical code.
 - [x] Rank eligible requests by manual urgency, approval time and stable ID. Suggest one verified lot per decision and require explicit review. No identity inference or automatic decisions. Compute privacy-safe charts and reports from authorized data.
 - [x] Automate Windows startup, session refresh, SAM and independent Amplify setup. No cloud writes without account, region and spend approval.
-- [ ] Test backend, browser workflows, accessibility, responsive layouts and performance. Update screenshots and both demo scripts.
+- [x] Test backend, browser workflows, accessibility, responsive layouts and performance. Update screenshots and both demo scripts.
 - [ ] Deploy and test live only with approved access.
 
 Prioritize correct balances, privacy and an offline demo. Defer PWA and locality maps because authenticated data should not enter a service worker cache and free-text locations are unreliable.

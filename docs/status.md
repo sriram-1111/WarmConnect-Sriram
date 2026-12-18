@@ -1,10 +1,11 @@
-# Independent implementation
-- [x] Isolate foundation 73d7599, retain history and verify personal private remote.
-- [x] Replace domain stubs, test conditional persistence.
-- [x] Connect Cognito and all role workflows.
-- [x] Verify UI, infrastructure and submission materials.
-- [ ] Obtain AWS approval, deploy and verify live.
+# Independent edition · V2 status
 
-Local evidence: both lints, production build, mock workflow, 11 backend checks including DynamoDB Local, browser role workflow, simulated OIDC browser flow, SAM lint/build and packaged Lambda health passed. GitHub Actions runs both packages and local database integration. The opt-in AWS race is skipped. No usable AWS profile, account credit information or provisioning authorization was available. No live URL is claimed.
+- [x] Audit, solo project isolation, tests and technical decisions
+- [x] Complete role workflows, verified donation impact and atomic conditional writes
+- [x] Reviewed recommendations, analytics, timelines, reports and optimized interface
+- [x] DynamoDB Local, browser, simulated identity, production build, SAM and release guard tests
+- [x] Screenshots, judge instructions and two video scripts
+- [ ] Authorized AWS deployment and live acceptance
+- [ ] Record final video and submit after verification
 
-Next: follow deployment.md in an approved account. Verify against testing-plan.md, then capture and submit per submission.md.
+See [implementation decisions](implementation-plan-v2.md) and [measured results](verification-v2.md). Resume with the independent Amplify connection and SSO procedure in deployment.md. Verify the approved AWS account, region, budget and stack ownership before any change. Then run the live checks in testing-plan.md and complete submission.md.
