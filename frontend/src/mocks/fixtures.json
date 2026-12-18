@@ -40,6 +40,7 @@
       "itemName": "Fleece blankets",
       "category": "BLANKET",
       "quantity": 15,
+      "confirmedQuantity": 5,
       "availableQuantity": 10,
       "condition": "GOOD",
       "collectionLocation": "North centre",

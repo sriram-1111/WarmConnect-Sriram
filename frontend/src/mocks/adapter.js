@@ -133,6 +133,7 @@ export function createMock(storage) {
             donorId: userId,
             status: 'SUBMITTED',
             availableQuantity: 0,
+            confirmedQuantity: 0,
           });
         case 'submitRequest': {
           const self = role === 'RECIPIENT';
@@ -239,6 +240,10 @@ export function createMock(storage) {
           check(
             j.status === 'AWAITING_CONFIRMATION' && a.status === 'ALLOCATED',
           );
+          const d = find(donations, 'donationId', a.donationId);
+          update(d, {
+            confirmedQuantity: (d.confirmedQuantity ?? 0) + j.quantity,
+          });
           const deliveredQuantity = r.deliveredQuantity + j.quantity;
           update(r, {
             deliveredQuantity,

@@ -59,5 +59,10 @@ test('mock receipt to history including shortage, consent and retries', async ()
       .length,
     1,
   );
+  assert.equal(
+    (await list('/donations')).find((lot) => lot.donationId === d.donationId)
+      .confirmedQuantity,
+    4,
+  );
   assert.equal((await list('/requests'))[0].status, 'COMPLETED');
 });

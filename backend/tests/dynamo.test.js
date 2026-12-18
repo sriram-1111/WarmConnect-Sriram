@@ -185,6 +185,11 @@ test(
     );
     assert.equal((await confirm(admin)).code, 409);
     assert.equal((await call(admin, '/history')).items.length, 1);
+    assert.equal(
+      (await call(donor, '/donations')).items[0].confirmedQuantity,
+      7,
+    );
+    assert.equal((await call(otherDonor, '/donations')).items.length, 0);
     const saved = (await call(recipient, '/requests')).items;
     assert.equal(
       saved.find((r) => r.requestId === requestId).deliveredQuantity,

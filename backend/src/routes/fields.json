@@ -23,7 +23,8 @@
     "createdAt",
     "updatedAt",
     "receivedBy",
-    "receivedAt"
+    "receivedAt",
+    "confirmedQuantity"
   ],
   "donate": [
     "donationId",
@@ -39,7 +40,8 @@
     "createdAt",
     "updatedAt",
     "receivedBy",
-    "receivedAt"
+    "receivedAt",
+    "confirmedQuantity"
   ],
   "receive": [
     "donationId",
@@ -55,7 +57,8 @@
     "createdAt",
     "updatedAt",
     "receivedBy",
-    "receivedAt"
+    "receivedAt",
+    "confirmedQuantity"
   ],
   "requests": [
     "requestId",

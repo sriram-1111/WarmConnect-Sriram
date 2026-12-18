@@ -11,7 +11,15 @@ export async function confirm({ actor, id, body }) {
       a.requestId === j.requestId,
     'Delivery no longer confirmable',
   );
-  const r = await get('requests', a.requestId);
+  const [r, d] = await Promise.all([
+    get('requests', a.requestId),
+    get('donations', a.donationId),
+  ]);
+  const confirmedQuantity = (d.confirmedQuantity ?? 0) + j.quantity;
+  check(
+    d.receivedAt && confirmedQuantity <= d.quantity - d.availableQuantity,
+    'Delivery exceeds reserved stock',
+  );
   const [job, request] = confirmOnce(j, r),
     completedAt = now();
   const match = { requestId: r.requestId, quantity: j.quantity };
@@ -31,6 +39,16 @@ export async function confirm({ actor, id, body }) {
       'allocations',
       { ...a, status: 'DELIVERED', deliveredAt: completedAt },
       { ...match, status: 'ALLOCATED' },
+    ),
+    put(
+      'donations',
+      {
+        ...d,
+        confirmedQuantity,
+        version: d.version + 1,
+        updatedAt: completedAt,
+      },
+      { version: d.version, availableQuantity: d.availableQuantity },
     ),
     put(
       'requests',

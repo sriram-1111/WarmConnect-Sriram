@@ -19,6 +19,7 @@ export function donate({ actor, body }) {
       status: 'SUBMITTED',
       version: 1,
       availableQuantity: 0,
+      confirmedQuantity: 0,
       createdAt,
       updatedAt: createdAt,
     }),

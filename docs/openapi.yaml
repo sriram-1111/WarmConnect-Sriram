@@ -191,6 +191,7 @@ paths:
                     category: BLANKET
                     quantity: 15
                     availableQuantity: 10
+                    confirmedQuantity: 5
                     condition: GOOD
                     collectionLocation: North centre
                     status: PARTIALLY_ALLOCATED
@@ -1338,6 +1339,11 @@ components:
         updatedAt: *id008
         receivedBy: *id006
         receivedAt: *id008
+        confirmedQuantity:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          description: Units verified by NGO confirmation for this lot since tracking began.
     Request:
       type: object
       additionalProperties: false

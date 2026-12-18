@@ -560,3 +560,5 @@ The examples above are independent snapshots. For path examples replace {id} wit
 All IDs including actors are UUIDs. Use UTC date-time strings, nonblank text up to 120 characters and quantities from 1 through 1000000. Counters can reach zero. Categories BLANKET, JACKET, SWEATER. Condition NEW, GOOD, FAIR. Urgency LOW, MEDIUM, HIGH. See state-transitions.md for allowed changes. Confirmation methods IN_PERSON and PHONE record the admin's verification method without storing a number. Phone ownership is never required.
 
 Active GET /assignments rows include category, collectionLocation and deliveryLocation, joined after volunteer filtering. These optional fields are omitted on delivery and on mutation responses. They never include beneficiary details.
+
+Donation responses optionally include confirmedQuantity, the integer number of units from that lot confirmed by staff since tracking began. For example a received lot of 15 with 10 available and 5 confirmed has no units still out for delivery. No recipient identity or destination is returned to a donor.
