@@ -29,9 +29,10 @@ export default function AuthPage({ register }) {
     }
   }
   return (
-    <main className="mx-auto max-w-lg px-5 py-16">
+    <main className="auth wrap">
+      <div className="authArt" aria-hidden="true"></div>
       <Card>
-        <h1 className="text-4xl mb-5">
+        <h1 className="mb-5">
           {needsProfile
             ? 'Finish your profile'
             : register
@@ -80,7 +81,7 @@ export default function AuthPage({ register }) {
                     <Button
                       disabled={busy}
                       key={r}
-                      className="btn w-full mb-3"
+                      className="btn rolebtn"
                       onClick={() => submit(() => signIn(r))}
                     >
                       {r.replace('_', ' ')}

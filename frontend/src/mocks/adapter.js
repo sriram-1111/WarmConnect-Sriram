@@ -31,7 +31,7 @@ export function createMock(storage) {
   };
   const find = (rows, key, id) =>
     rows.find((item) => item[key] === id) || fail(404, 'Record missing');
-  return async (path, { method = 'GET', body } = {}, actor) => {
+  return async (path, { method = 'GET', body, key } = {}, actor) => {
     const { pathname, searchParams: q } = new URL(path, 'http://mock');
     const route = routes.find(
       (r) =>
@@ -270,7 +270,13 @@ export function createMock(storage) {
           fail(404, 'Unknown operation');
       }
     }
+    const once =
+      key !== undefined && ['donate', 'submitRequest'].includes(route.name);
+    if (once && !validId(key)) fail(400, 'Idempotency-Key must be a UUID');
+    const op = once ? [userId, route.name, key.toLowerCase()].join('|') : null;
+    if (once && data.keys?.includes(op)) fail(409, 'Already submitted');
     const result = structuredClone(execute());
+    if (once) (data.keys ??= []).push(op);
     storage?.setItem('demo-v1', JSON.stringify(data));
     return { data: result };
   };

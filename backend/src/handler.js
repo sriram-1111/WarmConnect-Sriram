@@ -25,7 +25,11 @@ export const createHandler =
       if (route.name === 'health')
         return response(200, { data: { status: 'ok' } });
       const actor = await authorize(event, route, load);
-      const data = await actions[route.name]({ ...input, actor });
+      const data = await actions[route.name]({
+        ...input,
+        actor,
+        key: event.headers?.['idempotency-key'],
+      });
       return response(route.code, { data: project(route, data) });
     } catch (e) {
       if (
@@ -43,4 +47,15 @@ export const createHandler =
       });
     }
   };
-export const handler = createHandler();
+const run = createHandler();
+export async function handler(event) {
+  const start = Date.now();
+  const result = await run(event);
+  if (process.env.AWS_LAMBDA_FUNCTION_NAME)
+    console.info({
+      requestId: event.requestContext?.requestId,
+      status: result.statusCode,
+      durationMs: Date.now() - start,
+    });
+  return result;
+}

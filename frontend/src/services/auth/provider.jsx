@@ -7,7 +7,7 @@ import {
   useRef,
 } from 'react';
 import { createClient, mockMode } from '../api';
-import { cognito, logout } from './cognito';
+const identity = () => import('./cognito');
 const Auth = createContext(null);
 export const useAuth = () => useContext(Auth);
 export function AuthProvider({ children }) {
@@ -21,14 +21,16 @@ export function AuthProvider({ children }) {
       setProfile(null);
       setNeeds(false);
       setError('Session expired. Please sign in again.');
-      void cognito().removeUser();
+      void identity().then(({ cognito }) => cognito().removeUser());
     }
     return createClient({
       profile,
       expire,
       mock: (...args) => store.current(...args),
       accessToken: async () => {
-        const user = await cognito().getUser();
+        const user = await identity()
+          .then((m) => m.currentUser())
+          .catch(() => null);
         if (!user || user.expired) {
           expire();
           throw Error('Session expired');
@@ -54,13 +56,23 @@ export function AuthProvider({ children }) {
         return;
       }
       if (!import.meta.env.VITE_COGNITO_CLIENT_ID) return;
+      const { cognito, currentUser } = await identity();
       const auth = cognito();
-      unsubscribe = auth.events.addAccessTokenExpired(() => {
+      const renew = auth.events.addAccessTokenExpiring(() =>
+        currentUser().catch(() =>
+          setError('Session renewal failed. Sign in again.'),
+        ),
+      );
+      const expired = auth.events.addAccessTokenExpired(() => {
         setProfile(null);
         setNeeds(false);
         setError('Session expired. Sign in again.');
         void auth.removeUser();
       });
+      unsubscribe = () => {
+        renew();
+        expired();
+      };
       const params = new URLSearchParams(location.search);
       const callback =
         location.pathname === '/login' &&
@@ -69,7 +81,7 @@ export function AuthProvider({ children }) {
       if (callback) history.replaceState({}, '', location.pathname);
       const user = callback
         ? await auth.signinRedirectCallback(url)
-        : await auth.getUser();
+        : await currentUser();
       if (!user) return;
       if (user.expired) {
         await auth.removeUser();
@@ -96,6 +108,7 @@ export function AuthProvider({ children }) {
     if (mockMode) return demo(role);
     if (role) sessionStorage.setItem('signup-role', role);
     else sessionStorage.removeItem('signup-role');
+    const { cognito } = await identity();
     await cognito().signinRedirect({ nonce: crypto.randomUUID() });
   }
   async function onboard(body) {
@@ -108,7 +121,12 @@ export function AuthProvider({ children }) {
     setProfile(null);
     setNeeds(false);
     if (mockMode) sessionStorage.removeItem('demo-role');
-    else await logout();
+    else
+      await identity()
+        .then((m) => m.logout())
+        .catch(() =>
+          setError('Hosted sign-out failed. Close this browser session.'),
+        );
   }
   if (!ready)
     return (

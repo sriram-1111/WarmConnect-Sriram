@@ -56,6 +56,7 @@ test(
       expected = 200,
       method = body === undefined ? 'GET' : 'POST',
       queryStringParameters,
+      headers,
     ) {
       const res = await handler({
         requestContext: {
@@ -65,6 +66,7 @@ test(
           },
         },
         rawPath: path,
+        headers,
         body: JSON.stringify(body),
         queryStringParameters,
       });
@@ -75,6 +77,7 @@ test(
     await call(donor, '/me/onboard', { name: 'Demo', role: 'NGO_ADMIN' }, 400);
     await call(donor, '/me/onboard', { name: 'Demo', role: 'DONOR' }, 201);
     assert.equal((await call(donor, '/me')).role, 'DONOR');
+    const headers = { 'idempotency-key': uuid() };
     const lot = await call(
       donor,
       '/donations',
@@ -86,7 +89,26 @@ test(
         quantity: 10,
       },
       201,
+      'POST',
+      undefined,
+      headers,
     );
+    await call(
+      donor,
+      '/donations',
+      {
+        category: 'BLANKET',
+        itemName: 'Wool',
+        condition: 'GOOD',
+        collectionLocation: 'Depot',
+        quantity: 10,
+      },
+      409,
+      'POST',
+      undefined,
+      headers,
+    );
+    assert.equal((await call(donor, '/donations')).items.length, 1);
     assert.equal((await call(admin, '/inventory')).items.length, 0);
     assert.equal((await call(otherDonor, '/donations')).items.length, 0);
     const receipt = '/donations/' + lot.donationId + '/receive';

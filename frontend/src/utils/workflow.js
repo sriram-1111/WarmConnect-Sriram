@@ -9,10 +9,11 @@ export function statistics(data, role) {
   const { donations, requests, inventory, assignments, history } = data;
   const count = (rows, status) =>
     rows.filter((r) => r.status === status).length;
-  const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
+  const sum = (rows, key) => rows.reduce((n, r) => n + (r[key] ?? 0), 0);
   switch (role) {
     case 'DONOR':
       return {
+        'Units delivered': sum(donations, 'confirmedQuantity'),
         'Units offered': sum(donations, 'quantity'),
         'Awaiting receipt': count(donations, 'SUBMITTED'),
         'Units allocated': donations.reduce(

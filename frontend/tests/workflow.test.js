@@ -66,3 +66,19 @@ test('mock receipt to history including shortage, consent and retries', async ()
   );
   assert.equal((await list('/requests'))[0].status, 'COMPLETED');
 });
+test('a repeated submission key never creates a second request', async () => {
+  const api = createMock(),
+    options = {
+      method: 'POST',
+      key: crypto.randomUUID(),
+      body: {
+        requestType: 'SELF',
+        category: 'JACKET',
+        quantity: 3,
+        urgency: 'LOW',
+        location: 'Sample',
+      },
+    };
+  await api('/requests', options, recipient);
+  await assert.rejects(api('/requests', options, recipient), { status: 409 });
+});

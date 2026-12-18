@@ -1,86 +1,128 @@
-import {
-  ArrowRight,
-  PackageOpen,
-  Truck,
-  ClipboardCheck,
-  Snowflake,
-} from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { Brand } from '../../components';
 import art from './relief.webp';
 const steps = [
   [
-    PackageOpen,
-    'Share winter essentials',
-    'Offer blankets, jackets or sweaters in good condition.',
+    'Offer or request',
+    'List blankets, jackets or sweaters. If you need supplies, tell us what would help and where.',
   ],
   [
-    ClipboardCheck,
-    'Verify and allocate',
-    'The NGO checks each donation and reserves items for approved requests.',
+    'Check and reserve',
+    'NGO staff count each donation in person before setting supplies aside for approved requests.',
   ],
   [
-    Truck,
-    'Deliver with care',
-    'Volunteers deliver the supplies, and the NGO confirms receipt.',
+    'Verify delivery',
+    'A volunteer reports the handoff. Staff confirm receipt before any item counts as delivered.',
   ],
 ];
 export default function Landing() {
   return (
-    <main>
-      <section className="wrap hero">
-        <div>
-          <p className="eyebrow">
-            <Snowflake size={17} /> Winter relief network
-          </p>
-          <h1>
-            Connecting kindness,
-            <br />
-            <em>delivering warmth.</em>
-          </h1>
-          <p className="intro">
-            A donated blanket only helps when it reaches someone. Offer winter
-            supplies or request help, and follow each delivery from collection
-            to confirmation.
-          </p>
-          <div className="flex gap-3 flex-wrap">
-            <Link to="/register?role=DONOR" className="btn">
-              Donate supplies <ArrowRight size={18} />
-            </Link>
-            <Link to="/register?role=RECIPIENT" className="btn secondary">
-              Request support
+    <>
+      <main>
+        <section className="wrap hero">
+          <div className="intro">
+            <p className="kicker">
+              <i />
+              Community winter relief
+            </p>
+            <h1>
+              Share warmth.
+              <br />
+              <em>See it arrive.</em>
+            </h1>
+            <p>
+              Donate winter essentials or ask for help. Follow each blanket,
+              jacket or sweater from collection to a delivery verified by local
+              NGO staff.
+            </p>
+            <div className="ctas">
+              <Link to="/register?role=DONOR" className="btn">
+                Donate supplies <ArrowRight size={18} />
+              </Link>
+              <Link to="/register?role=RECIPIENT" className="btn secondary">
+                Request assistance
+              </Link>
+            </div>
+            <Link className="volLink" to="/login">
+              Volunteer sign-in <ArrowUpRight size={16} />
             </Link>
           </div>
-          <Link
-            className="inline-block mt-6 underline underline-offset-4"
-            to="/login"
-          >
-            Already a volunteer? Sign in →
-          </Link>
-        </div>
-        <img
-          src={art}
-          alt="A volunteer handing folded blankets to a woman in the mountains"
-        />
-      </section>
-      <section id="how">
-        <div className="wrap">
-          <h2>How it works</h2>
-          <div className="grid gap-8 md:grid-cols-3">
-            {steps.map(([Icon, title, description], i) => (
-              <article key={title}>
-                <div className="flex items-center gap-4">
-                  <span>
-                    <Icon size={26} />
-                  </span>
-                  <small>0{i + 1}</small>
-                </div>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </article>
+          <figure>
+            <img
+              fetchPriority="high"
+              width="1254"
+              height="1254"
+              src={art}
+              alt="A volunteer handing folded blankets to a woman in the mountains"
+            />
+            <svg aria-hidden="true" viewBox="0 0 120 80" className="stitch">
+              <path
+                d="M8 54 Q60 4 110 38 M29 69 Q70 28 109 56"
+                strokeWidth="5"
+                strokeLinecap="round"
+                stroke="#eca642"
+                fill="none"
+              />
+            </svg>
+          </figure>
+        </section>
+        <section id="how">
+          <div className="wrap">
+            <div className="sectiontitle">
+              <h2>From offer to doorstep</h2>
+              <p>How it works</p>
+            </div>
+            <ol>
+              {steps.map(([name, desc], i) => (
+                <li key={name}>
+                  <span>0{i + 1}</span>
+                  <h3>{name}</h3>
+                  <p>{desc}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+        <section className="wrap help" id="help">
+          <h2>Good to know</h2>
+          <div>
+            {[
+              [
+                'Can I ask for help without a phone?',
+                'Yes. An authorized volunteer can submit a request with your consent. A short reference and a delivery location are enough. No identity document is needed.',
+              ],
+              [
+                'What can I give?',
+                'Clean blankets, sweaters and jackets in usable condition. Use a separate donation for each type and note a safe collection or drop-off point.',
+              ],
+              [
+                'How do I volunteer?',
+                'Contact the participating NGO directly to be verified. Once staff activate your volunteer profile, use Log in to see your deliveries.',
+              ],
+              [
+                'Where can I get account help?',
+                'For a forgotten password choose Log in, continue to Cognito and select Forgot your password. For delivery or account changes, speak to the NGO staff coordinating your collection.',
+              ],
+            ].map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <ChevronDown size={18} />
+                </summary>
+                <p>{a}</p>
+              </details>
             ))}
           </div>
+        </section>
+      </main>
+      <footer>
+        <div className="wrap">
+          <Brand />
+          <span>Connecting Kindness, Delivering Warmth.</span>
+          <a href="#help">Help ↑</a>
         </div>
-      </section>
-    </main>
+      </footer>
+    </>
   );
 }

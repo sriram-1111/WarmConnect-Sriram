@@ -49,3 +49,16 @@ export async function logout() {
       new URLSearchParams({ client_id, logout_uri: location.origin + '/' }),
   );
 }
+
+let renewing;
+// One refresh per tab even when several dashboard requests start at once.
+export async function currentUser() {
+  const auth = cognito();
+  const user = await auth.getUser();
+  if (!user || !user.refresh_token || user.expires_in > 75) return user;
+  if (!renewing)
+    renewing = auth.signinSilent().finally(() => {
+      renewing = null;
+    });
+  return renewing;
+}

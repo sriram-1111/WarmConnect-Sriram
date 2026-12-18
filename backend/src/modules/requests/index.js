@@ -1,3 +1,4 @@
+import { submissionId } from '../../utils/submission.js';
 import {
   now,
   commit,
@@ -10,7 +11,7 @@ import {
 import { fail } from '../../utils/http.js';
 export const requests = ({ actor, query }) =>
   page('requests', query, scope(actor, 'submittedBy'));
-export function submitRequest({ actor, body }) {
+export function submitRequest({ actor, body, key }) {
   const self = actor.role === 'RECIPIENT',
     createdAt = now();
   if (self !== (body.requestType === 'SELF'))
@@ -18,7 +19,7 @@ export function submitRequest({ actor, body }) {
   return commit(
     put('requests', {
       ...body,
-      requestId: crypto.randomUUID(),
+      requestId: submissionId(actor.userId, key),
       submittedBy: actor.userId,
       ...(self ? { recipientId: actor.userId } : {}),
       status: 'PENDING',

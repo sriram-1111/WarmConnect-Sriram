@@ -24,13 +24,14 @@ function Options({ label, name, options }) {
     </label>
   );
 }
-function Quantity({ max = 1000000 }) {
+function Quantity({ max = 1000000, initial }) {
   return (
     <label>
       Quantity
       <Input
         required
         type="number"
+        defaultValue={initial}
         name="quantity"
         min="1"
         step="1"
@@ -39,9 +40,11 @@ function Quantity({ max = 1000000 }) {
     </label>
   );
 }
-function Fields({ action, row, data }) {
+function Fields({ action, row, data, suggestion }) {
   const lots = data.inventory?.filter((d) => d.category === row.category);
-  const [lot, choose] = useState(lots?.[0]?.donationId);
+  const [lot, choose] = useState(
+    suggestion?.lot.donationId ?? lots?.[0]?.donationId,
+  );
   const donation = action === 'New donation';
   if (donation || action === 'New request' || action === 'Assisted request')
     return (
@@ -117,7 +120,13 @@ function Fields({ action, row, data }) {
           {row.remainingQuantity} requested units still needed. Reserve up to{' '}
           {max}.
         </p>
-        <Quantity max={max} />
+        <Quantity
+          key={lot}
+          max={max}
+          initial={
+            suggestion?.lot.donationId === lot ? suggestion.quantity : undefined
+          }
+        />
       </>
     );
   }
@@ -166,7 +175,14 @@ function Fields({ action, row, data }) {
     </p>
   );
 }
-export default function ActionDialog({ action, row = {}, data, close, done }) {
+export default function ActionDialog({
+  action,
+  row = {},
+  data,
+  close,
+  done,
+  suggestion,
+}) {
   const { api } = useAuth();
   const [error, set] = useState(''),
     [busy, lock] = useState(false),
@@ -189,7 +205,8 @@ export default function ActionDialog({ action, row = {}, data, close, done }) {
         if (!(values[k] = values[k].trim()))
           throw Error('Complete all fields.');
       const [path, body, method = 'POST'] = operation(action, row, values, id);
-      await api(path, { method, body });
+      const key = ['/requests', '/donations'].includes(path) ? id : undefined;
+      await api(path, { method, body, key });
       done(action);
     } catch (err) {
       set(
@@ -201,7 +218,7 @@ export default function ActionDialog({ action, row = {}, data, close, done }) {
     }
   }
   return (
-    <Modal title={action} onClose={close}>
+    <Modal busy={busy} title={action} onClose={close}>
       {row.quantity && (
         <p className="summary">
           {row.quantity} × {row.itemName || row.category || 'units'} ·{' '}
@@ -211,8 +228,13 @@ export default function ActionDialog({ action, row = {}, data, close, done }) {
       {unavailable ? (
         <p>{unavailable}</p>
       ) : (
-        <form onSubmit={save}>
-          <Fields {...{ action, row, data }} />
+        <form
+          onSubmit={save}
+          onInvalid={(e) => set(e.target.validationMessage)}
+          onInput={() => set('')}
+        >
+          {suggestion && <p>Suggestion · {suggestion.reason}</p>}
+          <Fields {...{ action, row, data, suggestion }} />
           {error && <ErrorState>{error}</ErrorState>}
           <Button disabled={busy}>{busy ? 'Saving…' : action}</Button>
         </form>

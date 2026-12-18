@@ -1,3 +1,4 @@
+import { submissionId } from '../../utils/submission.js';
 import {
   now,
   commit,
@@ -9,12 +10,12 @@ import {
 } from '../../database/store.js';
 export const donations = ({ actor, query }) =>
   page('donations', query, scope(actor, 'donorId'));
-export function donate({ actor, body }) {
+export function donate({ actor, body, key }) {
   const createdAt = now();
   return commit(
     put('donations', {
       ...body,
-      donationId: crypto.randomUUID(),
+      donationId: submissionId(actor.userId, key),
       donorId: actor.userId,
       status: 'SUBMITTED',
       version: 1,

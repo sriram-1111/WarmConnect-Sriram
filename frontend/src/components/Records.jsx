@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { actions, short, human } from '../utils/workflow';
-import { Empty, StatusBadge, Input, Select } from './index';
+import { Empty, StatusBadge, Select } from './index';
 const stamp = (r) =>
   r.completedAt || r.updatedAt || r.allocatedAt || r.createdAt || '';
 function Progress({ title, n, total }) {
@@ -9,7 +9,7 @@ function Progress({ title, n, total }) {
       <span>
         {title} · {n} of {total}
       </span>
-      <progress value={n} max={total} />
+      <progress aria-label={title} value={n} max={total} />
     </div>
   );
 }
@@ -29,18 +29,16 @@ function Record({ row: r, type, role, data, open }) {
   return (
     <section className="record">
       <div className="flex gap-2 flex-wrap items-center justify-between">
-        <small>
-          {date &&
-            new Date(date).toLocaleDateString('en-IN', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            })}{' '}
-          · #{short(r.allocationId || r.requestId || r.donationId)}
-        </small>
+        <span className="tag">
+          #{short(r.allocationId || r.requestId || r.donationId)}
+        </span>
         {(r.status || task) && (
           <StatusBadge>
-            {human(type === 'allocations' && task ? task.status : r.status)}
+            {human(
+              type === 'allocations' && task
+                ? task.status
+                : r.status || task?.status,
+            )}
           </StatusBadge>
         )}
       </div>
@@ -80,6 +78,9 @@ function Record({ row: r, type, role, data, open }) {
         ) : (
           <p>Waiting for physical receipt</p>
         ))}
+      {type === 'donations' && r.confirmedQuantity > 0 && (
+        <p className="verified">{r.confirmedQuantity} confirmed delivered</p>
+      )}
       {type === 'requests' && r.status !== 'REJECTED' && (
         <>
           <Progress
@@ -109,24 +110,40 @@ function Record({ row: r, type, role, data, open }) {
           ))}
         </div>
       )}
+      <div className="meta">
+        <span>
+          {date &&
+            new Date(date).toLocaleDateString('en-IN', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })}
+        </span>
+        <button className="detail" onClick={() => open({ row: r, type })}>
+          View details
+        </button>
+      </div>
     </section>
   );
 }
-export default function Records({ type, role, data, open }) {
-  const [search, find] = useState(''),
-    [status, filter] = useState(''),
+
+export default function Records({ type, role, data, open, search, initial }) {
+  const [status, filter] = useState(initial || ''),
     [urgency, prioritize] = useState(''),
-    [sort, order] = useState('Newest');
+    [sort, order] = useState(type === 'inventory' ? 'Quantity' : 'Newest'),
+    [page, move] = useState(0);
   const rows = data[type];
-  const states = [...new Set(rows.map((r) => r.status).filter(Boolean))];
+  const states = [
+    ...new Set([
+      ...rows.map((r) => r.status).filter(Boolean),
+      ...(status ? [status] : []),
+    ]),
+  ];
   const shown = rows.filter(
     (r) =>
       (!status || status === r.status) &&
       (!urgency || urgency === r.urgency) &&
-      Object.values(r)
-        .join(' ')
-        .toLowerCase()
-        .includes(search.toLowerCase().trim()),
+      Object.values(r).join(' ').toLowerCase().includes(search),
   );
   const ranks = ['HIGH', 'MEDIUM', 'LOW'];
   shown.sort((a, b) =>
@@ -137,15 +154,14 @@ export default function Records({ type, role, data, open }) {
           (a.quantity ?? a.availableQuantity)
         : stamp(b).localeCompare(stamp(a)),
   );
+  const last = Math.max(0, Math.ceil(shown.length / 6) - 1),
+    index = Math.min(last, page);
   return (
     <>
-      <div className="filters">
-        <Input
-          aria-label="Search records"
-          placeholder="Search records…"
-          value={search}
-          onChange={(e) => find(e.target.value)}
-        />
+      <div className="filters" onChange={() => move(0)}>
+        <strong>
+          {shown.length} {shown.length === 1 ? 'record' : 'records'}
+        </strong>
         {!!states.length && (
           <Select
             aria-label="Filter by status"
@@ -177,23 +193,36 @@ export default function Records({ type, role, data, open }) {
           value={sort}
           onChange={(e) => order(e.target.value)}
         >
-          <option>Newest</option>
+          {type !== 'inventory' && <option>Newest</option>}
           <option>Quantity</option>
           {type === 'requests' && <option>Priority</option>}
         </Select>
       </div>
       <div className="records">
         {shown.length ? (
-          shown.map((r) => (
-            <Record
-              key={r.allocationId || r.requestId || r.donationId}
-              {...{ row: r, type, role, data, open }}
-            />
-          ))
+          shown
+            .slice(6 * index, 6 * index + 6)
+            .map((r) => (
+              <Record
+                key={r.allocationId || r.requestId || r.donationId}
+                {...{ row: r, type, role, data, open }}
+              />
+            ))
         ) : (
           <Empty />
         )}
       </div>
+      {last > 0 && (
+        <div className="pagination">
+          <button disabled={!index} onClick={() => move(index - 1)}>
+            Previous
+          </button>
+          {index + 1} / {last + 1}
+          <button disabled={index === last} onClick={() => move(index + 1)}>
+            Next
+          </button>
+        </div>
+      )}
     </>
   );
 }

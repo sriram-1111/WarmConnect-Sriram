@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router-dom';
-import { HeartHandshake, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, LogOut, Menu, X } from 'lucide-react';
+import { useState } from 'react';
 import { useAuth } from '../services/auth/provider';
 export const Button = (props) => <button className="btn" {...props} />;
 export const Input = (props) => <input className="field" {...props} />;
@@ -10,19 +11,22 @@ export const ValidationMessage = ({ children }) => (
     {children}
   </p>
 );
-export const Modal = ({ title, children, onClose }) => (
+export const Modal = ({ title, children, onClose, busy = false }) => (
   <dialog
     ref={(node) => {
       if (node && !node.open) node.showModal();
     }}
     aria-label={title}
     onClose={onClose}
+    onCancel={(e) => {
+      if (busy) e.preventDefault();
+    }}
     className="m-auto p-6 rounded-2xl backdrop:bg-black/40"
   >
     <h2>{title}</h2>
     {children}
     <form method="dialog">
-      <Button>Close</Button>
+      <Button disabled={busy}>Close</Button>
     </form>
   </dialog>
 );
@@ -32,12 +36,22 @@ export const Card = ({ children }) => (
   </section>
 );
 export const StatusBadge = ({ children }) => (
-  <span className="rounded-full bg-emerald-50 text-emerald-900 px-3 py-1 text-xs font-bold">
+  <span className="badge" data-status={children}>
     {children}
   </span>
 );
-export const Loading = () => <p role="status">Loading records…</p>;
-export const Empty = () => <p>No records yet.</p>;
+export const Loading = () => (
+  <div role="status" className="skeleton" aria-label="Loading records">
+    <i />
+    <i />
+    <i />
+  </div>
+);
+export const Empty = () => (
+  <div className="empty">
+    <p>No records yet.</p>
+  </div>
+);
 export const ErrorState = ValidationMessage;
 export const Toast = ({ children }) => (
   <aside
@@ -92,48 +106,70 @@ export function ProtectedRoute({ role, children }) {
     <Navigate to={homes[profile?.role] || '/login'} replace />
   );
 }
+
+export function Brand() {
+  return (
+    <Link to="/" className="brand">
+      <svg viewBox="0 0 44 40" aria-hidden="true" width="41" height="38">
+        <g
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M4 13 12 34 22 19 32 34 40 13" />
+        </g>
+        <path d="M22 15C6 6 20-2 22 6 25-2 38 6 22 15" fill="#df8229" />
+      </svg>
+      WarmConnect
+    </Link>
+  );
+}
 export function Navbar() {
   const { profile, signOut } = useAuth();
+  const [show, toggle] = useState(false);
   return (
-    <header>
-      <nav className="wrap flex items-center justify-between gap-3">
-        <Link to="/" className="brand flex items-center gap-2">
-          <HeartHandshake size={34} strokeWidth={2.3} />
-          WarmConnect
-        </Link>
-        <a className="hidden md:block ml-auto mr-8" href="/#how">
-          How it works
-        </a>
+    <header className={profile ? 'private' : 'public'}>
+      <nav className="wrap">
+        <Brand />
         {profile ? (
-          <>
+          <div className="account">
             <Link to={homes[profile.role]}>Dashboard</Link>
-            <button onClick={signOut}>Sign out</button>
-          </>
+            <button onClick={signOut}>
+              <LogOut size={16} />
+              Sign out
+            </button>
+          </div>
         ) : (
           <>
-            <Link to="/login">Log in</Link>
-            <Link className="btn hidden! sm:flex!" to="/register">
-              Get started <ArrowUpRight size={18} />
-            </Link>
+            <div
+              className={'menu ' + (show ? 'expanded' : '')}
+              id="menu"
+              onClick={() => toggle(false)}
+            >
+              <a href="/#how">How it works</a>
+              <Link to="/login">For volunteers</Link>
+              <a href="/#help">Help</a>
+            </div>
+            <div className="account">
+              <Link to="/login">Log in</Link>
+              <Link className="btn signup" to="/register">
+                Get started <ArrowUpRight size={17} />
+              </Link>
+              <button
+                aria-label="Menu"
+                aria-expanded={show}
+                aria-controls="menu"
+                className="mobileOnly"
+                onClick={() => toggle(!show)}
+              >
+                {show ? <X /> : <Menu />}
+              </button>
+            </div>
           </>
         )}
       </nav>
     </header>
-  );
-}
-export function Sidebar({ tabs, current, onChange }) {
-  return (
-    <aside className="flex gap-2 flex-wrap md:flex-col">
-      {tabs.map((tab) => (
-        <button
-          className="rounded-xl text-left p-3 aria-pressed:bg-emerald-100"
-          key={tab}
-          aria-pressed={current === tab}
-          onClick={() => onChange(tab)}
-        >
-          {tab}
-        </button>
-      ))}
-    </aside>
   );
 }

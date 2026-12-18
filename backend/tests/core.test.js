@@ -91,3 +91,33 @@ test('confirmation cannot count twice', () => {
   assert.equal(done.deliveredQuantity, 12);
   assert.throws(() => confirmOnce(job, done), { status: 409 });
 });
+
+import { submissionId } from '../src/utils/submission.js';
+import { requireOwner } from '../src/middleware/auth.js';
+test('retry IDs are actor-scoped and invalid keys cannot be stored', () => {
+  const key = crypto.randomUUID();
+  assert.equal(
+    submissionId('one', key),
+    submissionId('one', key.toUpperCase()),
+  );
+  assert.notEqual(submissionId('one', key), submissionId('two', key));
+  assert.throws(() => submissionId('one', 'bad'), { status: 400 });
+});
+test('ownership and disabled profiles are enforced', async () => {
+  assert.throws(() => requireOwner(donor, 'other'), { status: 403 });
+  const disabled = createHandler(async () => ({
+    ...donor,
+    accountStatus: 'DISABLED',
+  }));
+  const result = await disabled({
+    rawPath: '/me',
+    requestContext: {
+      http: { method: 'GET' },
+      authorizer: {
+        jwt: { claims: { sub: donor.userId, token_use: 'access' } },
+      },
+    },
+  });
+  assert.equal(result.statusCode, 403);
+  assert.equal(result.headers['cache-control'], 'no-store');
+});

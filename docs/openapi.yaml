@@ -220,7 +220,13 @@ paths:
       - NGO_ADMIN
     post:
       operationId: donate
-      parameters: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        description: Reuse the same UUID to reject duplicate creation by this subject with HTTP 409.
+        schema:
+          type: string
+          format: uuid
       responses:
         '201':
           description: Success
@@ -454,7 +460,13 @@ paths:
       - NGO_ADMIN
     post:
       operationId: submitRequest
-      parameters: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        description: Reuse the same UUID to reject duplicate creation by this subject with HTTP 409.
+        schema:
+          type: string
+          format: uuid
       responses:
         '201':
           description: Success
