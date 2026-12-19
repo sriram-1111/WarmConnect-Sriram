@@ -5,3 +5,5 @@ Production uses oidc-client-ts and Cognito hosted login. /register directs peopl
 The HTTP API checks issuer, audience/client and expiry. Lambda requires an access token in verified gateway claims and a subject. Do not expose direct Lambda invocation to end users. Every private call strongly reads Profiles by subject. Missing profile returns 404 on /me and offers one-time conditional onboarding as DONOR or RECIPIENT. Role input cannot create a privileged profile. DISABLED profiles are denied. Only the authorized operator can grant privileged roles using the procedure in deployment.md. Owner-scoped lists use server-side filters. Only assigned volunteers may advance a job. Active assignment rows include collection and delivery locations. Delivered jobs omit those locations.
 
 Local demo mode has separate synthetic profiles and session storage. No demo selector or fixture adapter is included in the production bundle.
+
+The explicitly selected Vercel team-demo build uses isolated tab storage and simulated identities. It has no access to the AWS backend. Normal production builds cannot switch to this mode at runtime. Never enter real information on the demo site.

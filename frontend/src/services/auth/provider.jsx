@@ -6,8 +6,9 @@ import {
   useState,
   useRef,
 } from 'react';
-import { createClient, mockMode } from '../api';
-const identity = () => import('./cognito');
+import { createClient, mockMode, teamDemo } from '../api';
+const identity =
+  import.meta.env.MODE === 'team-demo' ? undefined : () => import('./cognito');
 const Auth = createContext(null);
 export const useAuth = () => useContext(Auth);
 export function AuthProvider({ children }) {
@@ -40,7 +41,10 @@ export function AuthProvider({ children }) {
     });
   }, [profile]);
   async function demo(role) {
-    if (import.meta.env.DEV && mockMode) {
+    if (
+      import.meta.env.MODE === 'team-demo' ||
+      (import.meta.env.DEV && mockMode)
+    ) {
       const { profiles, createMock } = await import('../../mocks/adapter');
       store.current ??= createMock(sessionStorage);
       sessionStorage.setItem('demo-role', role);
@@ -140,7 +144,7 @@ export function AuthProvider({ children }) {
     >
       {mockMode && (
         <div className="demo">
-          Local demo · Synthetic data only{' '}
+          {teamDemo ? 'Team demo' : 'Local demo'} · Synthetic data only{' '}
           <button
             onClick={() => {
               sessionStorage.setItem(

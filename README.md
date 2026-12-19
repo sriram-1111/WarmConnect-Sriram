@@ -10,6 +10,12 @@ A pledge of twenty blankets does not mean twenty blankets are ready to hand out.
 
 [Donor](docs/screenshots/donor.jpg) · [Mobile volunteer](docs/screenshots/mobile.jpg) · [Recipient](docs/screenshots/recipient.jpg) · [History](docs/screenshots/history.jpg). These are actual local screenshots using synthetic records. The landing photo is an AI-generated illustration.
 
+## Team demo on Vercel
+
+Vercel builds a separate synthetic site. The included vercel.json files support both the repository root and frontend as the project root. No AWS settings are needed. Check for **Team demo · Synthetic data only**, then choose **Log in** and a sample profile. Anyone with access can try all four roles. Use fictional information only. Each tab has independent records that survive refresh. Sign out and switch roles in the same tab to continue a workflow. Start empty clears the tab’s data and Reset data restores examples.
+
+For a local preview run `npm run build:demo --prefix frontend` then `cd frontend` and `npx vite preview --outDir dist-demo --port 5186`. The ordinary production build and Amplify continue to use Cognito and the real API. The Vercel demo does not demonstrate real AWS usage.
+
 ## Features
 
 - Donors offer blankets, sweaters or jackets and track physical receipt and reservation progress.

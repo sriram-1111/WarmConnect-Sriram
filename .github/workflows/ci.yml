@@ -37,3 +37,8 @@ jobs:
       - run: VITE_API_MODE=mock npm run build --prefix frontend
       - run: |
           if grep -rF 'Mira Demo' frontend/dist; then exit 1; fi
+      - name: Check the isolated Vercel demo
+        run: |
+          VITE_API_BASE_URL=https://api.example.test VITE_COGNITO_CLIENT_ID=test npm run build:demo --prefix frontend
+          grep -rlF 'Mira Demo' frontend/dist-demo/assets
+          if grep -rlE 'api\.example\.test|oauth2/authorize' frontend/dist-demo/assets; then exit 1; fi

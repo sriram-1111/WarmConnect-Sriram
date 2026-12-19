@@ -35,8 +35,17 @@ with sync_playwright() as pw:
             click('Log in')
         click(role)
         page.wait_for_selector('dl')
+    if os.getenv('DEMO_LABEL')=='Team demo':
+        from urllib.parse import urlsplit
+        def guard(route):
+            url=urlsplit(route.request.url)
+            if url.netloc!=urlsplit(base).netloc or route.request.resource_type in ('fetch','xhr'):
+                errors.append('Unexpected network call: '+url.path)
+                return route.abort()
+            route.continue_()
+        page.route('**/*',guard)
     page.goto(base)
-    page.get_by_text('Local demo',exact=False).first.wait_for()
+    page.get_by_text(os.getenv('DEMO_LABEL','Local demo'),exact=False).first.wait_for()
     page.wait_for_function('document.images[0]?.naturalWidth>0')
     shot('home')
     with page.expect_navigation():

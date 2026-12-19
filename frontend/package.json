@@ -10,7 +10,8 @@
     "format": "prettier --write src",
     "test": "node --test",
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "build:demo": "vite build --mode team-demo --outDir dist-demo"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

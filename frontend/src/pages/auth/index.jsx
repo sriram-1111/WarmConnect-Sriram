@@ -73,7 +73,10 @@ export default function AuthPage({ register }) {
           <>
             {mockMode ? (
               <>
-                <p className="mb-5">Choose a local sample profile.</p>
+                <p className="mb-5">
+                  Choose a demo profile. Switch roles by signing out in this
+                  tab. Use fictional details only.
+                </p>
                 {Object.keys(homes)
                   .slice(0, register ? 2 : 4)
                   .sort((a, b) => Number(b === role) - Number(a === role))

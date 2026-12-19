@@ -1,7 +1,10 @@
+// Dedicated static demo artifact. The ordinary production build cannot enable it at runtime.
+export const teamDemo = import.meta.env.MODE === 'team-demo';
 export const mockMode =
-  import.meta.env.DEV &&
-  import.meta.env.VITE_API_MODE === 'mock' &&
-  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  teamDemo ||
+  (import.meta.env.DEV &&
+    import.meta.env.VITE_API_MODE === 'mock' &&
+    ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname));
 export function createClient(session) {
   return async (path, { method = 'GET', body, signal, key } = {}) => {
     if (!/^\/[a-z]+(?:\/[\w-]+)*(?:\?.*)?$/.test(path))
