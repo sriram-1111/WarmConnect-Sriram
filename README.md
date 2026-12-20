@@ -1,4 +1,7 @@
 # WarmConnect V2
+
+[Watch the captioned local demo (MP4)](https://raw.githubusercontent.com/sriram-1111/WarmConnect-Sriram/main/docs/WarmConnect-demo.mp4) · [Read the hackathon write-up](docs/submission.md) · [Run with DynamoDB Local](#run-the-lambda-handler-with-dynamodb-local)
+
 **Connecting Kindness, Delivering Warmth.** Independent AWS Winter Hacks India implementation by Sriram.
 
 A pledge of twenty blankets does not mean twenty blankets are ready to hand out. Winter relief teams need to distinguish pledged items, physical stock, outstanding demand and confirmed deliveries. WarmConnect ties each stage to a person, a quantity and a timestamp. A volunteer can request aid with consent for someone who has no account or phone.
