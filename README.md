@@ -1,6 +1,6 @@
 # WarmConnect V2
 
-[Watch the captioned local demo (MP4)](https://raw.githubusercontent.com/sriram-1111/WarmConnect-Sriram/main/docs/WarmConnect-demo.mp4) · [Read the hackathon write-up](docs/submission.md) · [Run with DynamoDB Local](#run-the-lambda-handler-with-dynamodb-local)
+[Three-minute AWS tooling demo (MP4)](https://raw.githubusercontent.com/sriram-1111/WarmConnect-Sriram/main/docs/WarmConnect-3min.mp4) · [Short demo (2:07)](https://raw.githubusercontent.com/sriram-1111/WarmConnect-Sriram/main/docs/WarmConnect-demo.mp4) · [Read the hackathon write-up](docs/submission.md) · [Run with DynamoDB Local](#run-the-lambda-handler-with-dynamodb-local)
 
 **Connecting Kindness, Delivering Warmth.** Independent AWS Winter Hacks India implementation by Sriram.
 

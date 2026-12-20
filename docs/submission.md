@@ -2,7 +2,9 @@
 
 **Follow a blanket from pledge to verified delivery.**
 
-[Download the captioned local demo (MP4)](https://raw.githubusercontent.com/sriram-1111/WarmConnect-Sriram/main/docs/WarmConnect-demo.mp4) · [Source code](https://github.com/sriram-1111/WarmConnect-Sriram) · [Run the demo](../README.md#run-the-lambda-handler-with-dynamodb-local)
+[Three-minute AWS tooling demo (MP4)](https://raw.githubusercontent.com/sriram-1111/WarmConnect-Sriram/main/docs/WarmConnect-3min.mp4) · [Short demo (2:07)](https://raw.githubusercontent.com/sriram-1111/WarmConnect-Sriram/main/docs/WarmConnect-demo.mp4) · [Source code](https://github.com/sriram-1111/WarmConnect-Sriram) · [Run the demo](../README.md#run-the-lambda-handler-with-dynamodb-local)
+
+The three-minute recording shows the app alongside output from Docker, the AWS CLI, the AWS SDK, SAM and the backend tests. It uses a separate local instance on ports 5194 and 8034. The standard setup below uses 5178 for the website and 8027 for DynamoDB Local. Both recordings have on-screen captions and no narration.
 
 ## What does the project do?
 
