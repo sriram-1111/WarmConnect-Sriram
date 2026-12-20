@@ -6,7 +6,7 @@ import {
   useState,
   useRef,
 } from 'react';
-import { createClient, mockMode, teamDemo } from '../api';
+import { createClient, localDb, mockMode, teamDemo } from '../api';
 const identity =
   import.meta.env.MODE === 'team-demo' ? undefined : () => import('./cognito');
 const Auth = createContext(null);
@@ -46,7 +46,7 @@ export function AuthProvider({ children }) {
       (import.meta.env.DEV && mockMode)
     ) {
       const { profiles, createMock } = await import('../../mocks/adapter');
-      store.current ??= createMock(sessionStorage);
+      if (!localDb) store.current ??= createMock(sessionStorage);
       sessionStorage.setItem('demo-role', role);
       setProfile(profiles.find((p) => p.role === role));
     }
@@ -142,7 +142,12 @@ export function AuthProvider({ children }) {
     <Auth.Provider
       value={{ profile, needsProfile, api, signIn, signOut, onboard, error }}
     >
-      {mockMode && (
+      {localDb && (
+        <div className="demo">
+          DynamoDB Local · Shared across tabs · Fictional data only
+        </div>
+      )}
+      {mockMode && !localDb && (
         <div className="demo">
           {teamDemo ? 'Team demo' : 'Local demo'} · Synthetic data only{' '}
           <button

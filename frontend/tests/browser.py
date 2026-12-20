@@ -7,7 +7,7 @@ base = os.getenv('LOCAL_ORIGIN','http://localhost:5178')
 out = Path(__file__).resolve().parents[2] / 'docs/screenshots'
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
-    page = browser.new_page(viewport={'width':1366,'height':900})
+    page = browser.new_context(viewport={'width':1366,'height':900}).new_page()
     page.set_default_timeout(4000)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
@@ -48,8 +48,9 @@ with sync_playwright() as pw:
     page.get_by_text(os.getenv('DEMO_LABEL','Local demo'),exact=False).first.wait_for()
     page.wait_for_function('document.images[0]?.naturalWidth>0')
     shot('home')
-    with page.expect_navigation():
-        click('Start empty')
+    if os.getenv('DEMO_LABEL') != 'DynamoDB Local':
+        with page.expect_navigation():
+            click('Start empty')
     switch('DONOR')
     click('New donation')
     field('itemName','Mountain blankets')
@@ -61,6 +62,14 @@ with sync_playwright() as pw:
     page.reload()
     page.get_by_text('Mountain blankets').wait_for()
     shot('donor')
+    if os.getenv('DEMO_LABEL') == 'DynamoDB Local':
+        other = page.context.new_page()
+        other.set_default_timeout(5000)
+        other.goto(base + '/login')
+        other.get_by_text('NGO ADMIN', exact=True).click()
+        other.get_by_text('Donations', exact=True).first.click()
+        other.get_by_text('Mountain blankets').first.wait_for()
+        other.close()
     switch('NGO ADMIN')
     shot('overview')
     click('Donations')

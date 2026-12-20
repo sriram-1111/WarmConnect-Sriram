@@ -1,6 +1,8 @@
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-if (process.versions.node.split('.')[0] !== '24') {
+const database = process.argv.includes('--db');
+const major = process.versions.node.split('.')[0];
+if (major !== '24' && !(database && major === '25')) {
   console.error('Use Node.js 24.22.3 (see .nvmrc).');
   process.exit(1);
 }
@@ -19,6 +21,7 @@ for (const folder of ['frontend', 'backend']) {
     }
   }
 }
+if (database) process.env.VITE_API_MODE = 'local-db';
 process.chdir('frontend');
 const { createServer, loadEnv } =
   await import('../frontend/node_modules/vite/dist/node/index.js');
@@ -26,7 +29,15 @@ if (!loadEnv('development', process.cwd()).VITE_API_MODE)
   process.env.VITE_API_MODE = 'mock';
 try {
   const server = await createServer({
-    server: { host: 'localhost', port: 5178, strictPort: true },
+    plugins: database
+      ? [await (await import('./local-db.mjs')).localDatabase()]
+      : [],
+    server: {
+      host: database ? '127.0.0.1' : 'localhost',
+      cors: false,
+      port: 5178,
+      strictPort: true,
+    },
   });
   await server.listen();
   server.printUrls();

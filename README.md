@@ -48,6 +48,26 @@ Public onboarding allows DONOR and RECIPIENT only. Operators grant VOLUNTEER and
 
 The five tables hold profiles, donations, requests, allocations and assignments. Receipt is conditional. A reservation transaction replaces two version-checked rows and inserts one unique allocation. It checks both observed balances and statuses. A separate transaction confirms the assignment and allocation and advances the request's delivered count exactly once. Read [rules](docs/business-rules.md), [schema](docs/database-schema.md) and [19-route contract](docs/openapi.yaml).
 
+## Run the Lambda handler with DynamoDB Local
+
+Start Docker Desktop with Linux containers (or Docker Engine on Linux). With Node 24 or 25 and npm installed, run from the repository root:
+
+```sh
+npm run dev:db
+```
+
+Open http://127.0.0.1:5178 and choose Log in. The first run downloads Amazon's DynamoDB Local 3.3.2 image. Keep ports 5178 and 8027 free. No AWS login, Java installation or Maven setup is needed.
+
+The four fictional profiles share five in-memory tables. Create a donation in one tab, then log in as NGO ADMIN in a second tab to receive it. Refresh to see changes. Ctrl+C stops the server and removes the container. Restarting clears all records.
+
+This demo invokes the real Node.js handler through local Vite middleware. The middleware simulates API Gateway and Cognito claims using sample roles. Anyone on the machine can select any demo role. Use fictional data only and keep both ports local. This is a rehearsal and provides no evidence of a live AWS deployment. The production build uses Cognito and the Vercel demo still uses browser storage.
+
+For a browser check on a newly started database, run the following in a second Bash terminal with Python Playwright and Chromium installed:
+
+```sh
+LOCAL_ORIGIN=http://127.0.0.1:5178 DEMO_LABEL='DynamoDB Local' python frontend/tests/browser.py
+```
+
 ## Run locally
 
 Use Node.js 24.22.3, Git and npm. From a fresh clone in Bash run
